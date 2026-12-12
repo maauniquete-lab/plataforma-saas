@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/checadas.py
+# hypothesis_version: 6.140.0
+
+[',', '0', ':', 'ACEPTADO', 'DESFASE_RELOJ', 'SIN_HORA_DISPOSITIVO', 'UBICACION_AUSENTE', 'YA_EXISTIA', 'centro_esperado_id', 'centro_real_id', 'contador_local', 'empresa_id', 'folio', 'folio_provisional', 'hash_anterior', 'hora', 'hora_dispositivo', 'hora_recepcion', 'id', 'instalacion_id', 'latitud', 'longitud', 'marcas', 'origen', 'precision_m', 'secuencia', 'tipo', 'trabajador_id', 'ultimo_hash', 'validacion']

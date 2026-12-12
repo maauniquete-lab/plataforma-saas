@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/migrations/0001_initial.py
+# hypothesis_version: 6.140.0
+
+[120, 160, 200, 254, '+', '0001_initial', 'ACTIVO', 'Activo', 'BAJA', 'Baja', 'Dispositivo personal', 'Instalacion', 'IntentoPin', 'KIOSCO', 'Kiosco', 'OR', 'PERSONAL', 'PinTrabajador', 'SUSPENDIDO', 'Suspendido', 'Trabajador', 'abstract', 'asignado', 'base_manager_name', 'centro', 'checador.instalacion', 'checador.trabajador', 'checador_instalacion', 'checador_intentopin', 'checador_trabajador', 'correo', 'creada', 'creado', 'empresa', 'estado', 'exito', 'hash', 'huella', 'id', 'identidad', 'identidad.empresa', 'instalacion', 'ip', 'llave_publica', 'momento', 'nombre', 'objects', 'organizacion', 'organizacion.centro', 'pin', 'pintrabajador', 'revocada', 'sin_filtro', 'telefono', 'tipo', 'trabajador', 'trabajador__isnull']

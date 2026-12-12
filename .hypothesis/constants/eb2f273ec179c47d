@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/models.py
+# hypothesis_version: 6.140.0
+
+[120, 160, 200, '+', '0', 'ACTIVO', 'Activo', 'BAJA', 'Baja', 'Dispositivo personal', 'ENTRADA', 'EN_LINEA', 'ESPECIAL', 'En línea', 'Entrada', 'Evento especial', 'KIOSCO', 'Kiosco', 'PERSONAL', 'PIN_NO_VALIDO', 'REGRESO_COMIDA', 'Regreso de comer', 'SALIDA', 'SALIDA_COMIDA', 'SIN_CONEXION', 'SUSPENDIDO', 'Salida', 'Salida a comer', 'Sin conexión', 'Suspendido', 'VALIDA', 'Válida', 'checada_folio_unico', 'checadas', 'empresa', 'folio', 'hora', 'huella', 'organizacion.Centro', 'pin', 'secuencia', 'trabajador']
