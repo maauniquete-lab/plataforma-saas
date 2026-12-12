@@ -233,11 +233,13 @@ async function iniciar() {
   const codigo = new URLSearchParams(location.hash.slice(1)).get("activar") ?? new URLSearchParams(location.search).get("activar");
   if (codigo) history.replaceState(null, "", location.pathname);
   config = await A.leer<Config>("config", "dispositivo");
+  // La sincronización se arma siempre, también en la sesión que acaba de activar el dispositivo: antes solo se
+  // armaba al abrir con una configuración guardada, y un kiosco recién activado no subía su cola hasta recargar.
+  window.addEventListener("online", sincronizarAhora);
+  window.setInterval(sincronizarAhora, 30_000);
   if (codigo) return activar(codigo);
   if (!config) return pantallaSinActivar();
   pantallaPin();
-  window.addEventListener("online", sincronizarAhora);
-  window.setInterval(sincronizarAhora, 30_000);
   sincronizarAhora();
 }
 

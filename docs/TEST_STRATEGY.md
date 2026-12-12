@@ -21,3 +21,18 @@ Una actualización no termina hasta que pasa la suite del núcleo (§113).
 ## Escenarios sintéticos
 
 _Pendiente: se completa en la fase indicada._
+
+## Punta a punta en navegador (implementado en Fase 1)
+
+`tests/e2e/` abre la PWA compilada en Chrome real (Playwright) contra un servidor Django vivo y la base de pruebas:
+
+- Activar un kiosco con el enlace del panel; el código desaparece de la barra.
+- Checar en línea: PIN, «¿Eres …?», entrada con folio definitivo.
+- Cortar la red: el kiosco ofrece elegir evento, lo guarda firmado y no envía nada.
+- Volver la red: la cola se sincroniza sola, el servidor valida el PIN y guarda la checada como `SIN_CONEXION`.
+- PIN incorrecto sin conexión: se conserva y llega como `PIN_NO_VALIDO`.
+- Un enlace de activación no sirve en un segundo navegador.
+
+Las tablas de solo inserción rechazan el TRUNCATE con que pytest limpia una prueba transaccional; en la base de
+pruebas los disparadores se apagan solo durante esa limpieza y una prueba verifica que quedan encendidos.
+Si no hay Chrome o la PWA no está compilada, estas pruebas se omiten con el motivo. Falta la prueba en un iPhone real.
