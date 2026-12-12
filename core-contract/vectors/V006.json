@@ -1,0 +1,46 @@
+{
+  "id": "V006",
+  "descripcion": "Jornada flexible: iniciar tarde no es retardo",
+  "secciones": [
+    "§15"
+  ],
+  "contrato": "CORE-0.1.0",
+  "entrada": {
+    "fecha_jornada": "2026-03-10",
+    "horario": {
+      "tipo": "FLEXIBLE",
+      "zona_horaria": "America/Mexico_City",
+      "duracion_esperada_min": 480,
+      "comida_min": 30
+    },
+    "eventos": [
+      {
+        "id": "0193f000-0000-7000-8000-000000000001",
+        "tipo": "ENTRADA",
+        "hora_servidor": "2026-03-10T17:30:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000002",
+        "tipo": "SALIDA_COMIDA",
+        "hora_servidor": "2026-03-10T21:00:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000003",
+        "tipo": "REGRESO_COMIDA",
+        "hora_servidor": "2026-03-10T21:30:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000004",
+        "tipo": "SALIDA",
+        "hora_servidor": "2026-03-11T02:00:00Z"
+      }
+    ]
+  },
+  "esperado": {
+    "estado": "COMPLETA",
+    "minutos_trabajados_confirmados": 480,
+    "minutos_comida": 30,
+    "incidencias": [],
+    "eventos_creados_por_sistema": 0
+  }
+}

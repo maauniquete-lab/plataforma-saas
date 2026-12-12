@@ -1,0 +1,30 @@
+{
+  "id": "V008",
+  "descripcion": "Idempotencia: el mismo id enviado dos veces crea un solo evento",
+  "secciones": [
+    "§28",
+    "§53"
+  ],
+  "contrato": "CORE-0.1.0",
+  "entrada": {
+    "envios": [
+      {
+        "id": "0193f000-0000-7000-8000-000000000001",
+        "tipo": "ENTRADA",
+        "hora_servidor": "2026-03-10T15:00:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000001",
+        "tipo": "ENTRADA",
+        "hora_servidor": "2026-03-10T15:00:00Z"
+      }
+    ]
+  },
+  "esperado": {
+    "respuestas": [
+      "ACEPTADO",
+      "YA_EXISTIA"
+    ],
+    "eventos_guardados": 1
+  }
+}
