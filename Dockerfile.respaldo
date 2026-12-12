@@ -1,0 +1,5 @@
+# Servicio cron de respaldos (Railway, diario 09:00 UTC). Imagen aparte: no lleva el código de la aplicación.
+FROM postgres:17-alpine
+RUN apk add --no-cache age aws-cli
+COPY scripts/respaldar.sh /usr/local/bin/respaldar.sh
+CMD ["sh", "/usr/local/bin/respaldar.sh"]

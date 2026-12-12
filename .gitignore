@@ -7,3 +7,5 @@ node_modules/
 dist/
 .venv/
 .DS_Store
+web/
+.hypothesis/

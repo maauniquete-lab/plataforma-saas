@@ -1,0 +1,11 @@
+{% extends "panel/base.html" %}{% block titulo %}Trabajadores{% endblock %}
+{% block contenido %}
+<h1>Trabajadores</h1>
+<form method="get"><p><input name="q" value="{{ q }}" placeholder="Buscar por nombre o identificador" aria-label="Buscar"> <button class="secundario">Buscar</button></p></form>
+<table><tr><th>Identificador</th><th>Nombre</th><th>Centro</th><th>Horario</th><th>Estado</th></tr>
+{% for t in pagina %}<tr><td>{{ t.identificador_interno }}</td><td><a href="{% url 'panel:trabajador' t.id %}">{{ t.nombre }}</a></td><td>{{ t.centro.nombre|default:"—" }}</td><td>{{ t.horario.nombre|default:"Flexible 8 h" }}</td><td>{{ t.get_estado_display }}</td></tr>
+{% empty %}<tr><td colspan="5">Aún no hay trabajadores.</td></tr>{% endfor %}</table>
+{% if pagina.has_other_pages %}<p>{% if pagina.has_previous %}<a href="?q={{ q|urlencode }}&p={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?q={{ q|urlencode }}&p={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</p>{% endif %}
+{% if form %}<h2>Agregar trabajador</h2>
+<form method="post" class="tarjeta">{% csrf_token %}{{ form.as_p }}<p class="aviso">Solo datos mínimos: nada de salario, cuentas ni nómina. Después de crearlo, genera su PIN temporal.</p><button>Agregar</button></form>{% endif %}
+{% endblock %}

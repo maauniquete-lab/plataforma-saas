@@ -1,0 +1,51 @@
+/* Reglas de mobile-native (skills de Emil Kowalski): dvh, áreas seguras, sin retardo de toque,
+   hover solo con puntero que lo soporta, nada de animar el teclado. */
+:root {
+  --fondo: #0f172a;
+  --superficie: #1e293b;
+  --texto: #f8fafc;
+  --tenue: #94a3b8;
+  --acento: #22c55e;
+  --alerta: #f59e0b;
+  --error: #ef4444;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto); }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+main {
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+}
+h1 { font-size: 1.6rem; margin: 0; text-align: center; }
+p { margin: 0; color: var(--tenue); text-align: center; }
+button {
+  font: inherit; color: inherit; border: 0; border-radius: 16px; background: var(--superficie);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+button:active { filter: brightness(1.25); }
+@media (hover: hover) and (pointer: fine) { button:hover { filter: brightness(1.15); } }
+button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.estado { position: fixed; top: max(8px, env(safe-area-inset-top)); right: 12px; font-size: .85rem; color: var(--tenue); }
+.puntos { display: flex; gap: 16px; }
+.puntos span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--tenue); }
+.puntos span.lleno { background: var(--texto); border-color: var(--texto); }
+.teclado { display: grid; grid-template-columns: repeat(3, minmax(72px, 96px)); gap: 14px; }
+.teclado button { height: 72px; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.primario { background: var(--acento); color: #052e16; font-weight: 700; padding: 18px 28px; min-height: 56px; font-size: 1.15rem; width: min(100%, 360px); }
+.secundario { padding: 14px 24px; min-height: 48px; }
+.linea { list-style: none; padding: 0; margin: 0; width: min(100%, 360px); display: grid; gap: 8px; }
+.linea li { display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 12px; background: var(--superficie); }
+.linea li.EN_ESPERA, .linea li.OMITIDO { opacity: .45; }
+.linea li.SIGUIENTE { outline: 2px solid var(--acento); }
+.mensaje-error { color: var(--error); }
+.advertencia { color: var(--alerta); }
+.tarjeta { background: var(--superficie); border-radius: 20px; padding: 24px; width: min(100%, 380px); display: grid; gap: 8px; text-align: center; }
+.tarjeta .folio { font-variant-numeric: tabular-nums; color: var(--tenue); }
+.entrar { animation: entrar 180ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .entrar { animation: none; } }

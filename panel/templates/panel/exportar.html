@@ -1,0 +1,9 @@
+{% extends "panel/base.html" %}{% block titulo %}Exportar{% endblock %}
+{% block contenido %}
+<div class="tarjeta" style="max-width:560px">
+<h1>Exportar todos mis datos</h1>
+<p>Descarga un ZIP con trabajadores, centros, horarios, dispositivos, todas las checadas con su cadena de integridad y la auditoría, más un <code>manifest.json</code> con la huella SHA-256 de cada archivo.</p>
+<p class="aviso">No incluye PIN ni credenciales de dispositivos. Queda registrado en la auditoría.</p>
+<form method="post">{% csrf_token %}<button>Descargar ZIP</button></form>
+</div>
+{% endblock %}

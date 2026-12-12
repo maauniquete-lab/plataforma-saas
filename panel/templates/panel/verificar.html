@@ -1,0 +1,12 @@
+{% extends "panel/base.html" %}{% block titulo %}Verificación en dos pasos{% endblock %}
+{% block contenido %}
+<div class="tarjeta" style="max-width:380px;margin:3rem auto">
+<h1>Escribe tu código</h1>
+<p class="aviso">Ábrelo en tu app de autenticación. Si perdiste el teléfono, usa uno de tus códigos de recuperación.</p>
+{% if error %}<p class="errorlist" role="alert">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+<p><label for="id_codigo">Código</label><input id="id_codigo" name="codigo" autocomplete="one-time-code" inputmode="text" autofocus required maxlength="11"></p>
+<p><button>Verificar</button></p>
+</form>
+</div>
+{% endblock %}

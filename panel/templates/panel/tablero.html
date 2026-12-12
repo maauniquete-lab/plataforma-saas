@@ -1,0 +1,21 @@
+{% extends "panel/base.html" %}{% block titulo %}Hoy{% endblock %}
+{% block contenido %}
+<h1>Hoy, {{ ahora|date:"l j \d\e F, H:i" }}</h1>
+<div class="rejilla">
+  <div class="tarjeta"><div class="cifra">{{ t.presentes|length }}</div><div class="etiqueta">Presentes</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.en_comida|length }}</div><div class="etiqueta">En comida</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.ausentes|length }}</div><div class="etiqueta">Ausentes (entrada vencida)</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.retardos|length }}</div><div class="etiqueta">Retardos</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.salidas_anticipadas|length }}</div><div class="etiqueta">Salidas anticipadas</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.incompletas|length }}</div><div class="etiqueta">Jornadas con faltantes</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.salieron|length }}</div><div class="etiqueta">Ya salieron</div></div>
+  <div class="tarjeta"><div class="cifra">{{ t.pin_no_valido }}</div><div class="etiqueta">Checadas sin conexión con PIN no válido (7 días)</div></div>
+</div>
+{% if t.ausentes %}<h2>Ausentes</h2><table><tr><th>Trabajador</th><th>Centro</th></tr>
+{% for f in t.ausentes %}<tr><td><a href="{% url 'panel:trabajador' f.trabajador.id %}">{{ f.trabajador.nombre }}</a></td><td>{{ f.trabajador.centro.nombre|default:"—" }}</td></tr>{% endfor %}</table>{% endif %}
+{% if t.retardos %}<h2>Retardos</h2><table><tr><th>Trabajador</th><th>Entrada</th></tr>
+{% for f in t.retardos %}<tr><td><a href="{% url 'panel:trabajador' f.trabajador.id %}">{{ f.trabajador.nombre }}</a></td><td>{{ f.eventos.0.hora_servidor|time:"H:i" }}</td></tr>{% endfor %}</table>{% endif %}
+{% if t.incompletas %}<h2>Jornadas con faltantes</h2><table><tr><th>Trabajador</th><th>Incidencias</th></tr>
+{% for f in t.incompletas %}<tr><td><a href="{% url 'panel:trabajador' f.trabajador.id %}">{{ f.trabajador.nombre }}</a></td><td>{% for i in f.calculo.incidencias %}<span class="marca">{{ i.tipo }} {{ i.evento|default:"" }}</span> {% endfor %}</td></tr>{% endfor %}</table>{% endif %}
+<p class="aviso">Las incidencias son una lectura del horario; nunca cambian la hora registrada.</p>
+{% endblock %}
