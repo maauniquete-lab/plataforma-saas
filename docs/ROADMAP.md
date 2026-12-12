@@ -20,3 +20,10 @@ Avance por compuertas, sin fechas comprometidas.
 ## Roadmap público (§182)
 
 Solo etiquetas: Disponible, Beta, En evaluación, Próximamente.
+
+## Checklist de prelanzamiento (obligatoria)
+
+Decisión del propietario (12 dic 2026): se empieza con el plan actual de Railway; estos puntos se hacen **antes de abrir a clientes**. Ninguno se omite. Cada uno necesita la autorización expresa de Mauricio porque implica costo.
+
+- [ ] **Subir el workspace de Railway a Pro** (ADR-0005). Dueño: Ignacio.
+- [ ] **Configurar los respaldos externos**: bucket en Backblaze B2 (recomendado; R2 es la alternativa), llave age generada y guardada fuera de Railway, servicio cron con `Dockerfile.respaldo` y una primera restauración verificada con `scripts/restaurar_y_verificar.sh`. Detalle en `docs/DR_PLAN.md`. Dueña: Cecilia.
