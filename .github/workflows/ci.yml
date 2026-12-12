@@ -53,3 +53,46 @@ jobs:
         env:
           DJANGO_DEBUG: "1"
       - run: python -m pytest
+
+  imagen:
+    # Construye la imagen de Railway y la arranca como en producción: migra con el rol dueño, otorga permisos al
+    # rol de la aplicación (sin SUPERUSER ni BYPASSRLS, sin ser dueño) y revisa /salud/.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: plataforma
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rol de aplicación
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -c "CREATE ROLE app LOGIN PASSWORD 'app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
+      - run: docker build -t plataforma:ci .
+      - name: Arrancar como en Railway
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/sync.pem
+          cat > /tmp/env <<EOT
+          DJANGO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')
+          PIN_HMAC_SECRET=$(openssl rand -hex 32)
+          DJANGO_ALLOWED_HOSTS=localhost
+          DATABASE_URL=postgres://app:app@localhost:5432/plataforma
+          MIGRATION_DATABASE_URL=postgres://postgres:postgres@localhost:5432/plataforma
+          APP_DB_ROLE=app
+          PORT=8000
+          EOT
+          printf 'SYNC_RSA_PRIVATE_KEY_PEM=%s\n' "$(awk '{printf "%s\\n", $0}' /tmp/sync.pem)" >> /tmp/env
+          docker run --rm --network host --env-file /tmp/env plataforma:ci sh scripts/migrar.sh
+          docker run -d --name web --network host --env-file /tmp/env plataforma:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/salud/ && exit 0; sleep 2; done
+          docker logs web; exit 1
+      - name: El panel responde por HTTPS detrás del proxy
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://localhost:8000/panel/entrar/)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/panel/entrar/)" = 301
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:8000/checar/ | grep -q '<html'
