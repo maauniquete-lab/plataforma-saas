@@ -16,7 +16,8 @@ from checador import pin as P
 from checador import reportes as R
 from checador.models import Checada, Horario, Instalacion, Trabajador
 from plataforma.auditoria.models import EventoAuditoria, registrar
-from plataforma.identidad.models import Membresia
+from plataforma.identidad import totp as T
+from plataforma.identidad.models import Membresia, Usuario
 from plataforma.organizacion.models import Centro
 from plataforma.tenancy.contexto import en_empresa
 from plataforma.tenancy.middleware import CLAVE_SESION
@@ -27,6 +28,8 @@ from .permisos import panel
 
 FALLOS_LOGIN = 5
 VENTANA_LOGIN = 15 * 60
+PENDIENTE_2FA = "pendiente_2fa"
+VIGENCIA_PENDIENTE = 5 * 60
 
 
 def _ip(request):
@@ -41,10 +44,10 @@ def _membresias(usuario):
     return Membresia.objects.filter(usuario=usuario, activa=True, empresa__activa=True).select_related("empresa")
 
 
-def _fijar_empresa(request, membresia):
+def _fijar_empresa(request, membresia, segundo_factor=None):
     request.session[CLAVE_SESION] = str(membresia.empresa_id)
     with en_empresa(membresia.empresa_id):
-        registrar(request, "SESION_INICIADA")
+        registrar(request, "SESION_INICIADA", despues={"segundo_factor": segundo_factor})
 
 
 # --- Sesión -----------------------------------------------------------------------------------------------------
@@ -69,13 +72,47 @@ def entrar(request):
                 error = "Correo o contraseña incorrectos."
             else:
                 cache.delete(clave)
-                login(request, usuario)
-                membresias = list(_membresias(usuario))
-                if len(membresias) == 1:
-                    _fijar_empresa(request, membresias[0])
-                    return redirect(siguiente)
-                return redirect("panel:elegir_empresa")
+                if T.tiene_segundo_factor(usuario):
+                    # La contraseña sola no abre sesión: queda pendiente del código.
+                    request.session.cycle_key()
+                    request.session[PENDIENTE_2FA] = {
+                        "usuario": str(usuario.id), "desde": timezone.now().timestamp(), "siguiente": siguiente,
+                    }
+                    return redirect("panel:verificar")
+                return _completar_entrada(request, usuario, siguiente)
     return render(request, "panel/entrar.html", {"form": form, "error": error, "siguiente": siguiente})
+
+
+def _completar_entrada(request, usuario, siguiente, segundo_factor=None):
+    login(request, usuario)
+    membresias = list(_membresias(usuario))
+    if len(membresias) == 1:
+        _fijar_empresa(request, membresias[0], segundo_factor)
+        return redirect(siguiente)
+    return redirect("panel:elegir_empresa")
+
+
+@require_http_methods(["GET", "POST"])
+def verificar(request):
+    pendiente = request.session.get(PENDIENTE_2FA)
+    if not pendiente or timezone.now().timestamp() - pendiente["desde"] > VIGENCIA_PENDIENTE:
+        request.session.pop(PENDIENTE_2FA, None)
+        return redirect("panel:entrar")
+    error = None
+    if request.method == "POST":
+        clave = f"2fa-fallos:{pendiente['usuario']}"
+        if cache.get(clave, 0) >= FALLOS_LOGIN:
+            error = "Demasiados intentos. Espera unos minutos."
+        else:
+            usuario = Usuario.objects.get(pk=pendiente["usuario"], is_active=True)
+            metodo = T.verificar(usuario, request.POST.get("codigo", ""))
+            if metodo:
+                cache.delete(clave)
+                request.session.pop(PENDIENTE_2FA, None)
+                return _completar_entrada(request, usuario, pendiente["siguiente"], metodo)
+            cache.set(clave, cache.get(clave, 0) + 1, VENTANA_LOGIN)
+            error = "Código incorrecto."
+    return render(request, "panel/verificar.html", {"error": error})
 
 
 @require_POST
@@ -95,6 +132,29 @@ def elegir_empresa(request):
             _fijar_empresa(request, elegida)
             return redirect("panel:tablero")
     return render(request, "panel/elegir_empresa.html", {"membresias": membresias})
+
+
+@require_http_methods(["GET", "POST"])
+def activar_2fa(request):
+    """Registro del segundo factor. Lo exige el panel a todo propietario que no lo tenga."""
+    if not request.user.is_authenticated:
+        return redirect("panel:entrar")
+    if T.tiene_segundo_factor(request.user):
+        return redirect("panel:tablero")
+    error = None
+    if request.method == "POST" and "codigo" in request.POST:
+        codigos = T.confirmar_registro(request.user, request.POST["codigo"])
+        if codigos:
+            if request.empresa_id:
+                registrar(request, "SEGUNDO_FACTOR_ACTIVADO", request.user)
+            respuesta = render(request, "panel/codigos_recuperacion.html", {"codigos": codigos})
+            respuesta["Cache-Control"] = "no-store"
+            return respuesta
+        error = "El código no coincide. Revisa la hora de tu teléfono e inténtalo con el siguiente."
+    secreto, uri, svg = T.iniciar_registro(request.user)
+    respuesta = render(request, "panel/activar_2fa.html", {"secreto": secreto, "qr": svg, "error": error})
+    respuesta["Cache-Control"] = "no-store"
+    return respuesta
 
 
 # --- Tablero ----------------------------------------------------------------------------------------------------

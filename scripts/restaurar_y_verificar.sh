@@ -10,6 +10,6 @@ fi
 age --decrypt --identity "$llave" "$respaldo" \
   | pg_restore --no-owner --no-privileges --clean --if-exists --exit-on-error --dbname "$destino"
 inicio=$(date +%s)
-DATABASE_URL="$destino" DJANGO_SECRET_KEY=verificacion PIN_HMAC_SECRET=verificacion SYNC_RSA_PRIVATE_KEY_PEM=verificacion \
+DATABASE_URL="$destino" DJANGO_SECRET_KEY=verificacion PIN_HMAC_SECRET=verificacion TOTP_ENCRYPTION_KEY=verificacion SYNC_RSA_PRIVATE_KEY_PEM=verificacion \
   python manage.py verificar_cadenas
 echo "Restauración verificada en $(( $(date +%s) - inicio )) s"

@@ -33,8 +33,8 @@ Disponibilidad 99.5 %; RPO 24 h (1 h al salir de beta); RTO 4 h (2 h al salir de
 2. ⏸ Crear el servicio web desde este repositorio; Railway detecta `railway.json` y construye el `Dockerfile`.
 3. Crear el rol de la aplicación una sola vez, con el superusuario:
    `CREATE ROLE app LOGIN PASSWORD '<generada>' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;`
-4. Variables del servicio web (ver `.env.example`): `DJANGO_SECRET_KEY`, `PIN_HMAC_SECRET`, `SYNC_RSA_PRIVATE_KEY_PEM`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` (rol `app`), `MIGRATION_DATABASE_URL` (superusuario), `APP_DB_ROLE=app`.
-   - En una reconstrucción, `PIN_HMAC_SECRET` y `SYNC_RSA_PRIVATE_KEY_PEM` **deben ser los mismos** que antes: sin ellos los PIN existentes dejan de validar y las checadas sin conexión pendientes no se pueden descifrar. Se guardan junto a la llave age.
+4. Variables del servicio web (ver `.env.example`): `DJANGO_SECRET_KEY`, `PIN_HMAC_SECRET`, `TOTP_ENCRYPTION_KEY`, `SYNC_RSA_PRIVATE_KEY_PEM`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` (rol `app`), `MIGRATION_DATABASE_URL` (superusuario), `APP_DB_ROLE=app`.
+   - En una reconstrucción, `DJANGO_SECRET_KEY`, `PIN_HMAC_SECRET`, `TOTP_ENCRYPTION_KEY` y `SYNC_RSA_PRIVATE_KEY_PEM` **deben ser los mismos** que antes: sin ellos los PIN existentes dejan de validar, los administradores pierden su segundo factor y las checadas sin conexión pendientes no se pueden descifrar. Se guardan junto a la llave age.
 5. Restaurar el último respaldo: `scripts/restaurar_y_verificar.sh <respaldo> <llave-age> <MIGRATION_DATABASE_URL>`. El script se niega si la URL contiene «prod»; en una reconstrucción real se usa una URL sin esa palabra y se deja constancia en el registro de incidentes.
 6. Desplegar. El preDeploy migra y vuelve a otorgar permisos. Revisar `/salud/`.
 7. Correr `python manage.py verificar_cadenas`: todas las empresas deben salir íntegras.

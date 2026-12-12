@@ -80,6 +80,7 @@ jobs:
           cat > /tmp/env <<EOT
           DJANGO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')
           PIN_HMAC_SECRET=$(openssl rand -hex 32)
+          TOTP_ENCRYPTION_KEY=$(openssl rand -hex 32)
           DJANGO_ALLOWED_HOSTS=localhost
           DATABASE_URL=postgres://app:app@localhost:5432/plataforma
           MIGRATION_DATABASE_URL=postgres://postgres:postgres@localhost:5432/plataforma

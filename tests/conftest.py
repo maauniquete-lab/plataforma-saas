@@ -43,3 +43,17 @@ def dos_empresas_con_datos(dos_empresas):
             datos["trabajador"] = Trabajador.objects.create(identificador_interno="T1", nombre="Ana", centro=datos["centro"])
             datos["instalacion"] = Instalacion.objects.create(tipo="KIOSCO", nombre="Kiosco", centro=datos["centro"])
     return dos_empresas
+
+
+@pytest.fixture(autouse=True)
+def _sin_exigir_2fa(settings):
+    """Las pruebas generales entran sin segundo factor; tests/test_segundo_factor.py lo activa."""
+    settings.EXIGIR_2FA_PROPIETARIO = False
+
+
+@pytest.fixture(autouse=True)
+def _cache_limpio():
+    """Los límites de intentos viven en el caché; cada prueba empieza sin fallos previos."""
+    from django.core.cache import cache
+
+    cache.clear()

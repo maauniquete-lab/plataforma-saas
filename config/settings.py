@@ -108,6 +108,12 @@ if not PIN_HMAC_SECRET:
 # Parámetros mínimos recomendados por OWASP para Argon2id; se ajustan tras medir en Railway.
 PIN_ARGON2 = {"time_cost": 2, "memory_cost": 19456, "parallelism": 1}
 
+# Cifrado del secreto TOTP de los administradores (§73).
+TOTP_ENCRYPTION_KEY = os.environ.get("TOTP_ENCRYPTION_KEY") or (SECRET_KEY + ":totp" if DEBUG or os.environ.get("PYTEST_VERSION") else None)
+if not TOTP_ENCRYPTION_KEY:
+    raise RuntimeError("Falta TOTP_ENCRYPTION_KEY")
+EXIGIR_2FA_PROPIETARIO = True
+
 # Llave RSA de sincronización sin conexión (ADR-0003). En desarrollo y pruebas se genera al arrancar.
 SYNC_RSA_PRIVATE_KEY_PEM = os.environ.get("SYNC_RSA_PRIVATE_KEY_PEM", "").replace("\\n", "\n")
 if not SYNC_RSA_PRIVATE_KEY_PEM:

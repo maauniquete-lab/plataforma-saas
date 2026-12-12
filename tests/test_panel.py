@@ -8,7 +8,6 @@ import zipfile
 from datetime import date
 
 import pytest
-from django.core.cache import cache
 from django.db import DatabaseError, connection, transaction
 from django.urls import reverse
 from freezegun import freeze_time
@@ -27,11 +26,6 @@ FIJO = {
     "tipo": "FIJO", "zona_horaria": "America/Mexico_City", "inicio": "09:00", "fin": "18:00",
     "comida": {"inicio": "14:00", "fin": "15:00"}, "tolerancia_entrada_min": 10,
 }
-
-
-@pytest.fixture(autouse=True)
-def _limpiar_cache():
-    cache.clear()
 
 
 @pytest.fixture
