@@ -88,3 +88,68 @@ class IntentoPin(ModeloDeEmpresa):
     ip = models.GenericIPAddressField(null=True)
     exito = models.BooleanField()
     momento = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
+class TipoEvento(models.TextChoices):
+    ENTRADA = "ENTRADA", "Entrada"
+    SALIDA_COMIDA = "SALIDA_COMIDA", "Salida a comer"
+    REGRESO_COMIDA = "REGRESO_COMIDA", "Regreso de comer"
+    SALIDA = "SALIDA", "Salida"
+    ESPECIAL = "ESPECIAL", "Evento especial"
+
+
+class Checada(ModeloDeEmpresa):
+    """Hecho original de solo inserción (§27). Nunca se edita ni se borra: la base lo impide por trigger.
+
+    El `id` lo genera el cliente (UUIDv7) y sirve como llave de idempotencia (§28, §53).
+    """
+
+    class Origen(models.TextChoices):
+        EN_LINEA = "EN_LINEA", "En línea"
+        SIN_CONEXION = "SIN_CONEXION", "Sin conexión"
+
+    class Validacion(models.TextChoices):
+        VALIDA = "VALIDA", "Válida"
+        PIN_NO_VALIDO = "PIN_NO_VALIDO", "PIN no válido al sincronizar"
+
+    trabajador = models.ForeignKey(Trabajador, null=True, on_delete=models.PROTECT, related_name="checadas")
+    tipo = models.CharField(max_length=16, choices=TipoEvento.choices)
+    hora = models.DateTimeField(help_text="Hora oficial: del servidor en línea; del dispositivo sin conexión si es plausible (§55)")
+    hora_dispositivo = models.DateTimeField(null=True)
+    hora_recepcion = models.DateTimeField()
+    origen = models.CharField(max_length=14, choices=Origen.choices)
+    validacion = models.CharField(max_length=14, choices=Validacion.choices, default=Validacion.VALIDA)
+    instalacion = models.ForeignKey(Instalacion, null=True, on_delete=models.PROTECT, related_name="+")
+    centro_esperado = models.ForeignKey("organizacion.Centro", null=True, on_delete=models.PROTECT, related_name="+")
+    centro_real = models.ForeignKey("organizacion.Centro", null=True, on_delete=models.PROTECT, related_name="+")
+    latitud = models.DecimalField(max_digits=9, decimal_places=6, null=True)
+    longitud = models.DecimalField(max_digits=9, decimal_places=6, null=True)
+    precision_m = models.PositiveIntegerField(null=True)
+    contador_local = models.PositiveBigIntegerField(null=True, help_text="Contador monotónico de la instalación")
+    folio_provisional = models.CharField(max_length=40, blank=True)
+    folio = models.CharField(max_length=20)
+    marcas = models.JSONField(default=list, help_text="Señales para revisión, p. ej. DESFASE_RELOJ")
+    secuencia = models.PositiveBigIntegerField()
+    hash_anterior = models.CharField(max_length=64)
+    hash = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["empresa", "folio"], name="checada_folio_unico"),
+            models.UniqueConstraint(fields=["empresa", "secuencia"], name="checada_secuencia_unica"),
+            models.CheckConstraint(
+                condition=Q(validacion="PIN_NO_VALIDO") | Q(trabajador__isnull=False),
+                name="checada_valida_tiene_trabajador",
+            ),
+        ]
+        indexes = [models.Index(fields=["empresa", "trabajador", "hora"], name="checada_trabajador_hora")]
+
+
+class CadenaIntegridad(ModeloDeEmpresa):
+    """Último eslabón de la cadena de hashes de cada empresa (§79). Se bloquea al insertar una checada."""
+
+    secuencia = models.PositiveBigIntegerField(default=0)
+    ultimo_hash = models.CharField(max_length=64, default="0" * 64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["empresa"], name="una_cadena_por_empresa")]
