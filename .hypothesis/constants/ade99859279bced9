@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/config/settings.py
+# hypothesis_version: 6.140.0
+
+[19456, ',', '0', '1', ':pin', 'APP_DIRS', 'BACKEND', 'DATABASE_URL', 'DENY', 'DIRS', 'DJANGO_ALLOWED_HOSTS', 'DJANGO_DEBUG', 'DJANGO_SECRET_KEY', 'NAME', 'OPTIONS', 'PIN_HMAC_SECRET', 'PYTEST_VERSION', 'UTC', 'checador', 'config.urls', 'context_processors', 'default', 'django.contrib.auth', 'es-mx', 'identidad.Usuario', 'memory_cost', 'min_length', 'parallelism', 'plataforma.identidad', 'static/', 'staticfiles', 'time_cost']

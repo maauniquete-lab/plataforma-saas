@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/migrations/0002_checadas.py
+# hypothesis_version: 6.140.0
+
+['+', '0001_initial', 'CadenaIntegridad', 'Checada', 'ENTRADA', 'EN_LINEA', 'ESPECIAL', 'En línea', 'Entrada', 'Evento especial', 'OR', 'PIN_NO_VALIDO', 'REGRESO_COMIDA', 'Regreso de comer', 'SALIDA', 'SALIDA_COMIDA', 'SIN_CONEXION', 'Salida', 'Salida a comer', 'Sin conexión', 'VALIDA', 'Válida', 'centro_esperado', 'centro_real', 'checada_folio_unico', 'checadas', 'checador', 'checador.instalacion', 'checador.trabajador', 'checador_checada', 'constraints', 'contador_local', 'empresa', 'folio', 'folio_provisional', 'hash', 'hash_anterior', 'hora', 'hora_dispositivo', 'hora_recepcion', 'id', 'identidad', 'identidad.empresa', 'indexes', 'instalacion', 'latitud', 'longitud', 'marcas', 'objects', 'organizacion', 'organizacion.centro', 'origen', 'precision_m', 'secuencia', 'sin_filtro', 'tipo', 'trabajador', 'trabajador__isnull', 'ultimo_hash', 'validacion']

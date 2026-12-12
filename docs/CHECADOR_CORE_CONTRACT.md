@@ -1,4 +1,4 @@
-# Contrato del núcleo del Checador · CORE-0.1.1
+# Contrato del núcleo del Checador · CORE-0.2.0
 
 Contrato compartido entre el SaaS y POLARUS (ADR-0002). Cada implementación debe pasar todos los vectores de
 `core-contract/vectors/`. Un cambio de regla sube la versión (semver) y añade o cambia vectores; nunca se borra un
@@ -40,11 +40,23 @@ Estado: **borrador**. Se congela como `CORE-1.0.0` al cerrar la Fase 1.
     _(Corregido en CORE-0.1.1: la versión 0.1.0 usaba la recepción, lo que habría movido una entrada a la hora de sincronizar.)_
 
 ## Estados de jornada
-`COMPLETA`, `INCOMPLETA`, `NO_PROGRAMADA`, `POSIBLE_AUSENCIA`, `SIN_REGISTRO`.
+`COMPLETA`, `INCOMPLETA`, `EN_CURSO` (sin salida y aún no evaluada), `NO_PROGRAMADA`, `POSIBLE_AUSENCIA`, `SIN_REGISTRO`.
 
 ## Tipos de incidencia
 `RETARDO`, `SALIDA_ANTICIPADA`, `OMISION`, `EVENTO_FALTANTE`, `JORNADA_NO_PROGRAMADA`, `POSIBLE_FALTA`,
-`FUERA_DE_VENTANA`, `UBICACION_AUSENTE`, `DESFASE_RELOJ`, `PIN_NO_VALIDO_AL_SINCRONIZAR`.
+`FUERA_DE_VENTANA`, `UBICACION_AUSENTE`, `DESFASE_RELOJ`, `PIN_NO_VALIDO_AL_SINCRONIZAR`, `EVENTO_REPETIDO`,
+`EVENTO_NO_ESPERADO`.
+
+## Reglas de interpretación añadidas en CORE-0.2.0
+- Falta ENTRADA con eventos posteriores, o falta SALIDA al evaluar: `OMISION`. Falta un evento de comida con eventos
+  posteriores, o al evaluar con entrada: `EVENTO_FALTANTE`.
+- Si hay horario con comida y no se registró ningún evento de comida, el tiempo confirmado es ENTRADA→SALIDA y
+  la falta de comida queda como incidencia para revisión.
+- `SALIDA_ANTICIPADA`: salida antes de la hora programada, en minutos.
+- Un tipo repetido cuenta una sola vez (el primero por hora) y genera `EVENTO_REPETIDO`.
+- Pantalla secuencial (§11): cada evento es `COMPLETADO`, `SIGUIENTE`, `EN_ESPERA` u `OMITIDO`.
+
+Referencia: `checador/nucleo/jornada.py` (funciones puras, sin base de datos).
 
 ## Vectores actuales
 | Id | Caso |
