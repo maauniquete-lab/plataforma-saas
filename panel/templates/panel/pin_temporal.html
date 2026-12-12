@@ -1,0 +1,9 @@
+{% extends "panel/base.html" %}{% block titulo %}PIN temporal{% endblock %}
+{% block contenido %}
+<div class="tarjeta" style="max-width:420px">
+<h1>PIN temporal de {{ t.nombre }}</h1>
+<div class="secreto" aria-label="PIN temporal">{{ pin }}</div>
+<p>Entrégalo en persona. <strong>No se volverá a mostrar</strong>: si se pierde, genera otro.</p>
+<p><a class="boton" href="{% url 'panel:trabajador' t.id %}">Listo</a></p>
+</div>
+{% endblock %}

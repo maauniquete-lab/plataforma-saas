@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block titulo %}Panel{% endblock %} · Checador</title>
+<style>
+:root{--fondo:#f7f7f5;--tarjeta:#fff;--texto:#1c1c1a;--suave:#6b6b66;--borde:#e4e4df;--acento:#1f5f4a;--alerta:#a33a2b;--radio:10px;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fondo)}
+@media (prefers-color-scheme:dark){:root{--fondo:#151514;--tarjeta:#1e1e1c;--texto:#ecece8;--suave:#9a9a94;--borde:#2e2e2b;--acento:#6cc3a0;--alerta:#f08a7a}}
+*{box-sizing:border-box}body{margin:0;font-size:15px;line-height:1.45}
+header{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.75rem 1.25rem;border-bottom:1px solid var(--borde);background:var(--tarjeta)}
+header strong{margin-right:auto}nav{display:flex;gap:.25rem;flex-wrap:wrap}
+nav a{padding:.35rem .6rem;border-radius:8px;color:var(--suave);text-decoration:none}
+nav a[aria-current=page]{background:var(--fondo);color:var(--texto)}
+main{max-width:1080px;margin:0 auto;padding:1.25rem}
+h1{font-size:1.35rem;margin:.25rem 0 1rem}h2{font-size:1.05rem;margin:1.5rem 0 .5rem}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:1rem}
+.rejilla{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.cifra{font-size:1.8rem;font-variant-numeric:tabular-nums;font-weight:600}.etiqueta{color:var(--suave);font-size:.85rem}
+table{width:100%;border-collapse:collapse;background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);overflow:hidden}
+th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--borde);vertical-align:top}
+th{font-weight:500;color:var(--suave);font-size:.85rem}td{font-variant-numeric:tabular-nums}
+form p{margin:.5rem 0}label{display:block;font-size:.85rem;color:var(--suave);margin-bottom:.2rem}
+input,select{font:inherit;padding:.5rem .6rem;border:1px solid var(--borde);border-radius:8px;background:var(--tarjeta);color:var(--texto);min-width:14rem;max-width:100%}
+button,.boton{font:inherit;padding:.5rem .9rem;border-radius:8px;border:1px solid transparent;background:var(--acento);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;
+transition:transform .12s ease-out}
+button:active,.boton:active{transform:scale(.97)}
+button.secundario{background:transparent;color:var(--texto);border-color:var(--borde)}button.peligro{background:var(--alerta)}
+.errorlist{color:var(--alerta);margin:.2rem 0;padding-left:1rem;font-size:.85rem}.aviso{color:var(--suave);font-size:.85rem}
+.secreto{font-family:ui-monospace,monospace;font-size:2.2rem;letter-spacing:.3em;padding:1rem;text-align:center;border:1px dashed var(--borde);border-radius:var(--radio)}
+.enlace{word-break:break-all;font-family:ui-monospace,monospace;font-size:.85rem}
+.marca{display:inline-block;font-size:.75rem;padding:.1rem .4rem;border-radius:6px;border:1px solid var(--borde);color:var(--suave)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+{% if request.membresia %}
+<header>
+  <strong>{{ request.membresia.empresa.nombre }}</strong>
+  <nav>
+    {% url 'panel:tablero' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Hoy</a>
+    {% url 'panel:trabajadores' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Trabajadores</a>
+    {% url 'panel:reportes' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Reportes</a>
+    {% if request.puede_escribir %}
+    {% url 'panel:centros' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Centros</a>
+    {% url 'panel:horarios' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Horarios</a>
+    {% url 'panel:instalaciones' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Dispositivos</a>
+    {% url 'panel:auditoria' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Auditoría</a>
+    {% endif %}
+    {% if request.membresia.rol == "PROPIETARIO" %}{% url 'panel:exportar' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Exportar</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'panel:salir' %}">{% csrf_token %}<button class="secundario">Salir</button></form>
+</header>
+{% endif %}
+<main>{% block contenido %}{% endblock %}</main>
+</body>
+</html>

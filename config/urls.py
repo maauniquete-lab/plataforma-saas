@@ -10,4 +10,5 @@ urlpatterns = [
     path("salud/", salud),
     path("api/organizacion/", include("plataforma.organizacion.urls")),
     path("api/checador/", include("checador.urls")),
+    path("panel/", include("panel.urls")),
 ]
