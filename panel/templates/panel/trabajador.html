@@ -1,0 +1,16 @@
+{% extends "panel/base.html" %}{% block titulo %}{{ t.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ t.nombre }} <span class="marca">{{ t.identificador_interno }}</span></h1>
+{% if form %}
+<div class="tarjeta"><h2 style="margin-top:0">PIN</h2>
+<p>{% if tiene_pin %}Tiene PIN asignado. Nadie puede verlo, ni el administrador.{% else %}Aún no tiene PIN.{% endif %}</p>
+<form method="post" action="{% url 'panel:restablecer_pin' t.id %}">{% csrf_token %}
+<p><label for="id_motivo">Motivo</label><input id="id_motivo" name="motivo" required maxlength="300" placeholder="p. ej. lo olvidó"></p>
+<button>{% if tiene_pin %}Restablecer PIN{% else %}Generar PIN temporal{% endif %}</button></form></div>
+{% endif %}
+<h2>Últimas checadas</h2>
+<table><tr><th>Folio</th><th>Evento</th><th>Hora</th><th>Origen</th><th>Señales</th></tr>
+{% for c in checadas %}<tr><td>{{ c.folio }}</td><td>{{ c.get_tipo_display }}</td><td>{{ c.hora|date:"d/m/Y H:i" }}</td><td>{{ c.get_origen_display }}</td><td>{% for m in c.marcas %}<span class="marca">{{ m }}</span> {% endfor %}</td></tr>
+{% empty %}<tr><td colspan="5">Sin checadas.</td></tr>{% endfor %}</table>
+{% if form %}<h2>Datos</h2><form method="post" class="tarjeta">{% csrf_token %}{{ form.as_p }}<button>Guardar cambios</button></form>{% endif %}
+{% endblock %}

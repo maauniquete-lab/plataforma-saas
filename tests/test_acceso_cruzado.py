@@ -8,16 +8,22 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 # Una ruta nueva sin entrada hace fallar `test_toda_ruta_con_id_esta_cubierta`.
 COBERTURA = {
     "centro": lambda otra: {"centro_id": otra["centro"].id},
+    "panel:trabajador": lambda otra: {"trabajador_id": otra["trabajador"].id},
+    "panel:restablecer_pin": lambda otra: {"trabajador_id": otra["trabajador"].id},
+    "panel:nueva_activacion": lambda otra: {"instalacion_id": otra["instalacion"].id},
+    "panel:revocar_instalacion": lambda otra: {"instalacion_id": otra["instalacion"].id},
 }
+# Rutas que solo aceptan POST: la prueba de acceso cruzado las llama con POST.
+SOLO_POST = {"panel:restablecer_pin", "panel:nueva_activacion", "panel:revocar_instalacion"}
 
 
-def _rutas_con_uuid(resolver=None, prefijo=""):
+def _rutas_con_uuid(resolver=None, espacio=""):
     resolver = resolver or get_resolver()
     for p in resolver.url_patterns:
         if isinstance(p, URLResolver):
-            yield from _rutas_con_uuid(p, prefijo + str(p.pattern))
+            yield from _rutas_con_uuid(p, f"{espacio}{p.namespace}:" if p.namespace else espacio)
         elif isinstance(p, URLPattern) and "<uuid:" in str(p.pattern):
-            yield p.name
+            yield espacio + p.name
 
 
 def test_toda_ruta_con_id_esta_cubierta():
@@ -26,9 +32,10 @@ def test_toda_ruta_con_id_esta_cubierta():
 
 
 @pytest.mark.parametrize("nombre", sorted(COBERTURA))
-def test_ruta_no_entrega_recursos_de_otra_empresa(nombre, dos_empresas, cliente_de):
-    cliente = cliente_de(dos_empresas["a"])
-    respuesta = cliente.get(reverse(nombre, kwargs=COBERTURA[nombre](dos_empresas["b"])))
+def test_ruta_no_entrega_recursos_de_otra_empresa(nombre, dos_empresas_con_datos, cliente_de):
+    cliente = cliente_de(dos_empresas_con_datos["a"])
+    url = reverse(nombre, kwargs=COBERTURA[nombre](dos_empresas_con_datos["b"]))
+    respuesta = cliente.post(url, {"motivo": "prueba"}) if nombre in SOLO_POST else cliente.get(url)
     assert respuesta.status_code == 404
 
 

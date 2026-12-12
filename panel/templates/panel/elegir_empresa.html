@@ -1,0 +1,11 @@
+{% extends "panel/base.html" %}{% block titulo %}Elegir empresa{% endblock %}
+{% block contenido %}
+<div class="tarjeta" style="max-width:420px;margin:3rem auto">
+<h1>¿Con qué empresa vas a trabajar?</h1>
+<form method="post">{% csrf_token %}
+{% for m in membresias %}
+<p><button name="empresa" value="{{ m.empresa_id }}" class="secundario" style="width:100%;text-align:left">{{ m.empresa.nombre }} <span class="marca">{{ m.get_rol_display }}</span></button></p>
+{% empty %}<p>No tienes acceso a ninguna empresa activa.</p>{% endfor %}
+</form>
+</div>
+{% endblock %}

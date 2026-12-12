@@ -229,7 +229,9 @@ async function sincronizarAhora() {
 
 async function iniciar() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/checar/sw.js", { scope: "/checar/" }).catch(() => {});
-  const codigo = new URLSearchParams(location.search).get("activar");
+  // El código viaja en el fragmento (#activar=…) para que no quede en bitácoras del servidor ni en el Referer.
+  const codigo = new URLSearchParams(location.hash.slice(1)).get("activar") ?? new URLSearchParams(location.search).get("activar");
+  if (codigo) history.replaceState(null, "", location.pathname);
   config = await A.leer<Config>("config", "dispositivo");
   if (codigo) return activar(codigo);
   if (!config) return pantallaSinActivar();

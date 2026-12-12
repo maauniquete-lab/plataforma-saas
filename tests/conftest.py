@@ -31,3 +31,15 @@ def cliente_de(client):
         return client
 
     return _login
+
+
+@pytest.fixture
+def dos_empresas_con_datos(dos_empresas):
+    """Agrega a cada empresa un trabajador y un kiosco."""
+    from checador.models import Instalacion, Trabajador
+
+    for datos in dos_empresas.values():
+        with en_empresa(datos["empresa"].id):
+            datos["trabajador"] = Trabajador.objects.create(identificador_interno="T1", nombre="Ana", centro=datos["centro"])
+            datos["instalacion"] = Instalacion.objects.create(tipo="KIOSCO", nombre="Kiosco", centro=datos["centro"])
+    return dos_empresas

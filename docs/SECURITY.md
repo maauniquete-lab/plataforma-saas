@@ -39,3 +39,14 @@ _Pendiente: se completa en la fase indicada._
 - Sin conexión, el PIN se cifra con la llave pública RSA-OAEP de sincronización y queda ligado al id del evento:
   la tableta no puede leerlo y el sobre no sirve para otro evento (ADR-0003).
 - Secretos de producción: `DJANGO_SECRET_KEY`, `PIN_HMAC_SECRET`, `SYNC_RSA_PRIVATE_KEY_PEM`.
+
+## Panel administrativo (implementado en Fase 1)
+
+- Entrada con correo y contraseña (mínimo 12 caracteres, Argon2). Tras 5 fallos por correo e IP en 15 minutos, se pide esperar. **Pendiente:** 2FA TOTP obligatorio para el propietario y un caché compartido (Redis) cuando haya más de una instancia.
+- Roles: PROPIETARIO y RH leen y escriben; SUPERVISOR solo lee tablero, trabajadores y reportes. Solo el PROPIETARIO exporta todo.
+- La empresa se elige en el servidor entre las membresías activas; el middleware la revalida en cada petición.
+- El PIN temporal y el enlace de activación se muestran una sola vez, con `Cache-Control: no-store`, y nunca se guardan en la auditoría.
+- El enlace de activación usa el fragmento (`/checar/#activar=…`) para que el código no llegue a bitácoras del servidor ni al encabezado Referer.
+- Toda acción administrativa queda en `EventoAuditoria` (RLS forzada, solo inserción): quién, qué, cuándo, antes, después, motivo e IP. Restablecer un PIN y revocar un dispositivo exigen motivo.
+- Los CSV neutralizan celdas que empiezan con `= + - @` para evitar inyección de fórmulas.
+- La exportación completa no incluye hashes ni huellas de PIN ni credenciales de dispositivos, e incluye un `manifest.json` con SHA-256 por archivo y el resultado de verificar la cadena de checadas.

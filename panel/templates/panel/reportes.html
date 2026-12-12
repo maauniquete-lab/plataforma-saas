@@ -1,0 +1,12 @@
+{% extends "panel/base.html" %}{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h1>Asistencia</h1>
+<form method="get"><p style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end">
+<span><label for="id_desde">Desde</label>{{ form.desde }}</span><span><label for="id_hasta">Hasta</label>{{ form.hasta }}</span>
+<button class="secundario">Ver</button><button name="formato" value="csv">Descargar CSV</button></p>{{ form.non_field_errors }}</form>
+<table><tr><th>Fecha</th><th>Trabajador</th><th>Entrada</th><th>Salida</th><th>Trabajado</th><th>Estado</th><th>Incidencias</th></tr>
+{% for j in jornadas %}<tr><td>{{ j.fecha|date:"d/m/Y" }}</td><td>{{ j.trabajador.nombre }}</td><td>{{ j.eventos.0.hora_servidor|time:"H:i" }}</td><td>{% for e in j.eventos %}{% if e.tipo == "SALIDA" %}{{ e.hora_servidor|time:"H:i" }}{% endif %}{% endfor %}</td>
+<td>{{ j.calculo.minutos_trabajados_confirmados }} min</td><td>{{ j.calculo.estado }}</td><td>{% for i in j.calculo.incidencias %}<span class="marca">{{ i.tipo }}</span> {% endfor %}</td></tr>
+{% empty %}<tr><td colspan="7">Sin jornadas en el rango.</td></tr>{% endfor %}</table>
+<p class="aviso">Solo se cuenta el tiempo entre dos checadas registradas; nunca se inventa una checada faltante.</p>
+{% endblock %}

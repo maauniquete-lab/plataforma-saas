@@ -22,7 +22,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "plataforma.identidad",
     "plataforma.organizacion",
+    "plataforma.auditoria",
     "checador",
+    "panel",
 ]
 
 MIDDLEWARE = [
@@ -77,6 +79,7 @@ TIME_ZONE = "UTC"  # Todo se guarda en UTC; los cálculos usan la zona IANA del 
 USE_I18N = True
 USE_TZ = True
 
+LOGIN_URL = "/panel/entrar/"
 STATIC_URL = "static/"
 # La PWA compilada (pwa/ → web/checar/) se sirve en /checar/ con WhiteNoise.
 WHITENOISE_ROOT = BASE_DIR / "web"
@@ -109,3 +112,5 @@ if not SYNC_RSA_PRIVATE_KEY_PEM:
         .private_bytes(_ser.Encoding.PEM, _ser.PrivateFormat.PKCS8, _ser.NoEncryption())
         .decode()
     )
+
+VERSION_CONTRATO_NUCLEO = "CORE-0.2.0"
