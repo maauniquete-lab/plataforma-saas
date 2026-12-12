@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/config/urls.py
+# hypothesis_version: 6.140.0
+
+['api/checador/', 'api/organizacion/', 'checador.urls', 'estado', 'ok', 'salud/']

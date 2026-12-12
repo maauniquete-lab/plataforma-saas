@@ -17,6 +17,7 @@ class Trabajador(ModeloDeEmpresa):
     nombre = models.CharField(max_length=160)
     estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.ACTIVO)
     centro = models.ForeignKey("organizacion.Centro", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    horario = models.ForeignKey("checador.Horario", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     correo = models.EmailField(blank=True)
     telefono = models.CharField(max_length=20, blank=True)
     creado = models.DateTimeField(auto_now_add=True)
@@ -153,3 +154,29 @@ class CadenaIntegridad(ModeloDeEmpresa):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["empresa"], name="una_cadena_por_empresa")]
+
+
+class Horario(ModeloDeEmpresa):
+    """Horario en el formato del contrato del núcleo (`definicion`), p. ej. FIJO, FLEXIBLE (§14–17)."""
+
+    nombre = models.CharField(max_length=120)
+    definicion = models.JSONField()
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["empresa", "nombre"], name="horario_nombre_unico")]
+
+
+class CredencialInstalacion(ModeloDeEmpresa):
+    """Secreto de una instalación. Solo se guarda su SHA-256; el valor se entrega una vez al dispositivo."""
+
+    class Uso(models.TextChoices):
+        ACTIVACION = "ACTIVACION", "Activación (un solo uso)"
+        SESION = "SESION", "Sesión del dispositivo"
+
+    instalacion = models.ForeignKey(Instalacion, on_delete=models.CASCADE, related_name="credenciales")
+    uso = models.CharField(max_length=12, choices=Uso.choices)
+    huella = models.CharField(max_length=64)
+    creada = models.DateTimeField(auto_now_add=True)
+    expira = models.DateTimeField(null=True)
+    usada = models.DateTimeField(null=True)

@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/api.py
+# hypothesis_version: 6.140.0
+
+[b'{}', 200, 201, 400, 401, 403, 409, 429, 'Authorization', 'CONFLICTO', 'HTTP_X_REAL_IP', 'Instalacion ', 'REMOTE_ADDR', 'activacion', 'activacion_invalida', 'conflicto', 'credencial', 'datos_invalidos', 'error', 'espera', 'eventos', 'falta_id', 'id', 'instalacion', 'jornada', 'llave_publica', 'llave_sincronizacion', 'lote_invalido', 'no_autorizado', 'nombre', 'pin', 'pin_incorrecto', 'respuesta', 'resultados', 'segundos', 'tipo']

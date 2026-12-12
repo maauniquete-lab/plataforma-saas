@@ -91,3 +91,17 @@ if not PIN_HMAC_SECRET:
     raise RuntimeError("Falta PIN_HMAC_SECRET")
 # Parámetros mínimos recomendados por OWASP para Argon2id; se ajustan tras medir en Railway.
 PIN_ARGON2 = {"time_cost": 2, "memory_cost": 19456, "parallelism": 1}
+
+# Llave RSA de sincronización sin conexión (ADR-0003). En desarrollo y pruebas se genera al arrancar.
+SYNC_RSA_PRIVATE_KEY_PEM = os.environ.get("SYNC_RSA_PRIVATE_KEY_PEM", "").replace("\\n", "\n")
+if not SYNC_RSA_PRIVATE_KEY_PEM:
+    if not (DEBUG or os.environ.get("PYTEST_VERSION")):
+        raise RuntimeError("Falta SYNC_RSA_PRIVATE_KEY_PEM")
+    from cryptography.hazmat.primitives import serialization as _ser
+    from cryptography.hazmat.primitives.asymmetric import rsa as _rsa
+
+    SYNC_RSA_PRIVATE_KEY_PEM = (
+        _rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        .private_bytes(_ser.Encoding.PEM, _ser.PrivateFormat.PKCS8, _ser.NoEncryption())
+        .decode()
+    )
