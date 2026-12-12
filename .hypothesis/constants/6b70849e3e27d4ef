@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/urls.py
+# hypothesis_version: 6.140.0
+
+['activar/', 'checador-activar', 'checador-checar', 'checador-estado', 'checador-identificar', 'checador-sincronizar', 'checar/', 'estado/', 'identificar/', 'sincronizar/']

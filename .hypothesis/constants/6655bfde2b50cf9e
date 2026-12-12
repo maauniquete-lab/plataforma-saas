@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/instalaciones.py
+# hypothesis_version: 6.140.0
+
+['.', 'instalacion', 'llave_publica', 'revocada', 'usada']

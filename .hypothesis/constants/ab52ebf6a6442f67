@@ -1,0 +1,4 @@
+# file: /home/user/plataforma-saas/checador/sobres.py
+# hypothesis_version: 6.140.0
+
+['=', 'big', 'contador_local', 'folio_provisional', 'hora_dispositivo', 'id', 'pin', 'tipo', 'x', 'y', '|']
