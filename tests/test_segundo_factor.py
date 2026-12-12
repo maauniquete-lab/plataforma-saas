@@ -107,3 +107,11 @@ def test_rh_no_esta_obligado(a, client):
     Membresia.objects.create(usuario=rh, empresa=a["empresa"], rol=Membresia.Rol.RH)
     _entrar(client, "rh@ejemplo.test")
     assert client.get(reverse("panel:tablero")).status_code == 200
+
+
+def test_contrasenas_con_argon2id_y_parametros_owasp(a):
+    """OWASP pide como mínimo Argon2id con 19 MiB, 2 pasadas y paralelismo 1."""
+    _, variante, _, parametros, *_ = a["usuario"].password.split("$")
+    p = dict(kv.split("=") for kv in parametros.split(","))
+    assert variante == "argon2id"
+    assert int(p["m"]) >= 19 * 1024 and int(p["t"]) >= 2 and int(p["p"]) >= 1
