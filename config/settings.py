@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "plataforma.identidad",
     "plataforma.organizacion",
+    "checador",
 ]
 
 MIDDLEWARE = [
@@ -83,3 +84,10 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+# PIN (§7). La llave HMAC nunca se comparte con POLARUS ni se reutiliza en otros entornos.
+PIN_HMAC_SECRET = os.environ.get("PIN_HMAC_SECRET") or (SECRET_KEY + ":pin" if DEBUG or os.environ.get("PYTEST_VERSION") else None)
+if not PIN_HMAC_SECRET:
+    raise RuntimeError("Falta PIN_HMAC_SECRET")
+# Parámetros mínimos recomendados por OWASP para Argon2id; se ajustan tras medir en Railway.
+PIN_ARGON2 = {"time_cost": 2, "memory_cost": 19456, "parallelism": 1}
