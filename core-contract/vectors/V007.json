@@ -1,0 +1,39 @@
+{
+  "id": "V007",
+  "descripcion": "Nocturno en Tijuana durante el cambio de horario fronterizo: 7 horas reales, no 8",
+  "secciones": [
+    "§16",
+    "R7"
+  ],
+  "contrato": "CORE-0.1.0",
+  "entrada": {
+    "fecha_jornada": "2026-03-07",
+    "horario": {
+      "tipo": "FIJO",
+      "zona_horaria": "America/Tijuana",
+      "inicio": "22:00",
+      "fin": "06:00",
+      "comida": null,
+      "tolerancia_entrada_min": 10
+    },
+    "eventos": [
+      {
+        "id": "0193f000-0000-7000-8000-000000000001",
+        "tipo": "ENTRADA",
+        "hora_servidor": "2026-03-08T06:00:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000002",
+        "tipo": "SALIDA",
+        "hora_servidor": "2026-03-08T13:00:00Z"
+      }
+    ]
+  },
+  "esperado": {
+    "estado": "COMPLETA",
+    "minutos_trabajados_confirmados": 420,
+    "minutos_comida": 0,
+    "incidencias": [],
+    "eventos_creados_por_sistema": 0
+  }
+}

@@ -1,0 +1,57 @@
+# Contrato del núcleo del Checador · CORE-0.1.0
+
+Contrato compartido entre el SaaS y POLARUS (ADR-0002). Cada implementación debe pasar todos los vectores de
+`core-contract/vectors/`. Un cambio de regla sube la versión (semver) y añade o cambia vectores; nunca se borra un
+vector sin dejar registro en `CHANGELOG.md`.
+
+Estado: **borrador**. Se congela como `CORE-1.0.0` al cerrar la Fase 1.
+
+## Entidades
+| Entidad | Campos mínimos | Notas |
+|---|---|---|
+| Trabajador | id (UUID), identificador interno, nombre, estado | Sin datos de nómina (§9) |
+| PIN | hash Argon2id, huella HMAC con llave por empresa | Nunca legible ni recuperable (§7) |
+| Instalación | id, tipo (KIOSCO, PERSONAL), llave pública, estado | Sin IMEI (§49) |
+| Horario | tipo (FIJO, FLEXIBLE, VARIABLE), zona_horaria IANA, bloques, comida, tolerancias | Herencia: trabajador > horario > puesto > centro > empresa |
+| Checada (hecho) | id UUIDv7 generado en cliente, tipo, hora_servidor (UTC), hora_dispositivo, hora_recepcion, instalación, centro esperado y real, ubicación opcional, hash, hash_anterior | **Solo inserción** (§27) |
+| Jornada (cálculo) | fecha_jornada, estado, minutos, incidencias | Se recalcula; nunca modifica checadas |
+| Incidencia | tipo, evento, minutos, estado, resolución | |
+| Declaración / Ajuste / Resolución | referencia a hechos, autor, motivo, fecha | Registros nuevos vinculados (§29) |
+
+## Tipos de evento
+`ENTRADA`, `SALIDA_COMIDA`, `REGRESO_COMIDA`, `SALIDA`, `ESPECIAL` (configurable).
+
+## Reglas
+1. La secuencia esperada es ENTRADA → SALIDA_COMIDA → REGRESO_COMIDA → SALIDA. Se permite registrar un evento
+   aunque falte uno intermedio; el faltante genera incidencia `EVENTO_FALTANTE`, nunca un evento creado por el sistema.
+2. La fecha de la jornada es la fecha local de la ENTRADA en la zona del centro. Una jornada que cruza medianoche es una
+   sola jornada (§16).
+3. Los minutos se calculan con timestamps UTC reales; los cambios de horario (municipios fronterizos) se respetan.
+4. `minutos_trabajados_confirmados` solo suma intervalos con ambos extremos registrados.
+5. La tolerancia cambia la interpretación, no el registro: un retardo conserva la hora real y crea `RETARDO` con
+   minutos contra la hora programada (§21–22).
+6. Jornada FLEXIBLE: no existe retardo por hora de inicio (§15).
+7. Al evaluar después del fin de la ventana de cierre, la falta de SALIDA crea `OMISION` y la jornada queda `INCOMPLETA`.
+8. Idempotencia: un id ya recibido responde `YA_EXISTIA` y no crea otro registro (§28, §53).
+9. Integridad: `hash = SHA-256(forma canónica del evento + hash_anterior)` por empresa (§79).
+10. Offline: hora_servidor = hora de recepción; se conservan hora_dispositivo y contador local; un desfase mayor al
+    umbral crea marca de revisión, nunca cambia la hora (§55).
+
+## Estados de jornada
+`COMPLETA`, `INCOMPLETA`, `NO_PROGRAMADA`, `POSIBLE_AUSENCIA`, `SIN_REGISTRO`.
+
+## Tipos de incidencia
+`RETARDO`, `SALIDA_ANTICIPADA`, `OMISION`, `EVENTO_FALTANTE`, `JORNADA_NO_PROGRAMADA`, `POSIBLE_FALTA`,
+`FUERA_DE_VENTANA`, `UBICACION_AUSENTE`, `DESFASE_RELOJ`, `PIN_NO_VALIDO_AL_SINCRONIZAR`.
+
+## Vectores actuales
+| Id | Caso |
+|---|---|
+| V001 | Jornada fija completa dentro de tolerancia |
+| V002 | Retardo |
+| V003 | Nocturno que cruza medianoche |
+| V004 | Falta el regreso de comida |
+| V005 | Salida olvidada |
+| V006 | Jornada flexible |
+| V007 | Nocturno en Tijuana con cambio de horario (420 min) |
+| V008 | Idempotencia |

@@ -1,0 +1,38 @@
+{
+  "id": "V003",
+  "descripcion": "Turno nocturno: una sola jornada que cruza medianoche",
+  "secciones": [
+    "§16"
+  ],
+  "contrato": "CORE-0.1.0",
+  "entrada": {
+    "fecha_jornada": "2026-03-10",
+    "horario": {
+      "tipo": "FIJO",
+      "zona_horaria": "America/Mexico_City",
+      "inicio": "22:00",
+      "fin": "06:00",
+      "comida": null,
+      "tolerancia_entrada_min": 10
+    },
+    "eventos": [
+      {
+        "id": "0193f000-0000-7000-8000-000000000001",
+        "tipo": "ENTRADA",
+        "hora_servidor": "2026-03-11T03:55:00Z"
+      },
+      {
+        "id": "0193f000-0000-7000-8000-000000000002",
+        "tipo": "SALIDA",
+        "hora_servidor": "2026-03-11T12:02:00Z"
+      }
+    ]
+  },
+  "esperado": {
+    "estado": "COMPLETA",
+    "minutos_trabajados_confirmados": 487,
+    "minutos_comida": 0,
+    "incidencias": [],
+    "eventos_creados_por_sistema": 0
+  }
+}
