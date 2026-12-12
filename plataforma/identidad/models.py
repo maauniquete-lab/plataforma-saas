@@ -71,3 +71,19 @@ class Membresia(models.Model):
                 fields=["empresa"], condition=Q(propietario_principal=True), name="un_propietario_principal"
             ),
         ]
+
+
+class SegundoFactor(models.Model):
+    """TOTP (RFC 6238) del administrador. El secreto se guarda cifrado; nunca en claro (§73)."""
+
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="segundo_factor", primary_key=True)
+    secreto_cifrado = models.TextField()
+    confirmado = models.DateTimeField(null=True)
+    ultimo_paso = models.BigIntegerField(default=0, help_text="Último intervalo TOTP aceptado; evita reusar un código")
+
+
+class CodigoRecuperacion(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name="codigos_recuperacion")
+    huella = models.CharField(max_length=64)
+    usado = models.DateTimeField(null=True)

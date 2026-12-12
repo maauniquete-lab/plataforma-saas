@@ -42,7 +42,8 @@ _Pendiente: se completa en la fase indicada._
 
 ## Panel administrativo (implementado en Fase 1)
 
-- Entrada con correo y contraseña (mínimo 12 caracteres, Argon2). Tras 5 fallos por correo e IP en 15 minutos, se pide esperar. **Pendiente:** 2FA TOTP obligatorio para el propietario y un caché compartido (Redis) cuando haya más de una instancia.
+- Entrada con correo y contraseña (mínimo 12 caracteres, Argon2). Tras 5 fallos por correo e IP en 15 minutos, se pide esperar. **Pendiente:** caché compartido (Redis) cuando haya más de una instancia.
+- Verificación en dos pasos (TOTP, RFC 6238), obligatoria para el PROPIETARIO y opcional para RH y Supervisor. La contraseña sola no abre sesión: queda un estado pendiente de 5 minutos. El secreto se cifra con `TOTP_ENCRYPTION_KEY`; un código aceptado no se reusa; 5 fallos por usuario en 15 minutos piden esperar. Hay 10 códigos de recuperación de un solo uso (solo se guarda su HMAC). Desactivarlo es tarea de soporte con verificación de identidad por fuera.
 - Roles: PROPIETARIO y RH leen y escriben; SUPERVISOR solo lee tablero, trabajadores y reportes. Solo el PROPIETARIO exporta todo.
 - La empresa se elige en el servidor entre las membresías activas; el middleware la revalida en cada petición.
 - El PIN temporal y el enlace de activación se muestran una sola vez, con `Cache-Control: no-store`, y nunca se guardan en la auditoría.

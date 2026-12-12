@@ -23,7 +23,7 @@ RUN pip install -r requirements.txt
 COPY --chown=plataforma:plataforma . .
 COPY --from=pwa --chown=plataforma:plataforma /src/web/checar ./web/checar
 # collectstatic no necesita secretos reales; los valores de compilación no llegan a la imagen final en ejecución.
-RUN DJANGO_SECRET_KEY=compilacion PIN_HMAC_SECRET=compilacion SYNC_RSA_PRIVATE_KEY_PEM=compilacion \
+RUN DJANGO_SECRET_KEY=compilacion PIN_HMAC_SECRET=compilacion TOTP_ENCRYPTION_KEY=compilacion SYNC_RSA_PRIVATE_KEY_PEM=compilacion \
     python manage.py collectstatic --noinput
 USER plataforma
 EXPOSE 8000
