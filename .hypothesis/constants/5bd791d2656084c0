@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/plataforma/identidad/models.py
-# hypothesis_version: 6.140.0
-
-[200, 'PROPIETARIO', 'RH', 'RH/Personal', 'SUPERVISOR', 'Supervisor', 'correo', 'email', 'empresa', 'is_staff', 'is_superuser', 'membresia_unica', 'membresias', 'usuario']

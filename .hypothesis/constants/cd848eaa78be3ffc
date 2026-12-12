@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/plataforma/tenancy/modelos.py
-# hypothesis_version: 6.140.0
-
-['+', 'identidad.Empresa', 'sin_filtro']

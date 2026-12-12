@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/plataforma/identidad/migrations/0001_initial.py
-# hypothesis_version: 6.140.0
-
-[128, 150, 200, 254, 'Empresa', 'Membresia', 'PROPIETARIO', 'RH', 'RH/Personal', 'SUPERVISOR', 'Supervisor', 'Usuario', 'abstract', 'activa', 'active', 'auth', 'auth.group', 'auth.permission', 'constraints', 'correo', 'creada', 'date joined', 'date_joined', 'email', 'empresa', 'first name', 'first_name', 'groups', 'id', 'identidad.empresa', 'is_active', 'is_staff', 'is_superuser', 'last login', 'last name', 'last_login', 'last_name', 'membresia_unica', 'membresias', 'nombre', 'objects', 'password', 'rol', 'staff status', 'superuser status', 'user', 'user permissions', 'user_permissions', 'user_set', 'users', 'usuario', 'verbose_name', 'verbose_name_plural']

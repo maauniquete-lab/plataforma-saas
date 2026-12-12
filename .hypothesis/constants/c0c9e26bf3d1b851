@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/checador/servicio.py
-# hypothesis_version: 6.140.0
-
-[480, '+00:00', '-hora', 'America/Mexico_City', 'CONFIRMADA', 'FIRMA_INVALIDA', 'FLEXIBLE', 'ID_INVALIDO', 'PIN_NO_VALIDO', 'RECHAZADO', 'YA_EXISTIA', 'Z', 'advertencias', 'comida_min', 'contador_local', 'estado', 'evento', 'fecha_jornada', 'firma', 'folio', 'folio_provisional', 'hora', 'hora_dispositivo', 'hora_servidor', 'id', 'latitud', 'linea', 'longitud', 'motivo', 'nombre', 'pin_cifrado', 'precision_m', 'respuesta', 'siguiente', 'sincronizacion', 'tipo', 'trabajador', 'zona_horaria']
