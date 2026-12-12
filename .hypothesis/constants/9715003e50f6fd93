@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/checador/nucleo/jornada.py
-# hypothesis_version: 6.140.0
-
-['+00:00', 'COMPLETA', 'COMPLETADO', 'ENTRADA', 'EN_CURSO', 'EN_ESPERA', 'ESPECIAL', 'EVENTO_FALTANTE', 'EVENTO_NO_ESPERADO', 'EVENTO_REPETIDO', 'FIJO', 'FLEXIBLE', 'INCOMPLETA', 'OMISION', 'OMITIDO', 'REGRESO_COMIDA', 'RETARDO', 'SALIDA', 'SALIDA_ANTICIPADA', 'SALIDA_COMIDA', 'SIGUIENTE', 'SIN_REGISTRO', 'Z', 'comida', 'comida_min', 'estado', 'evento', 'fin', 'hora', 'hora_servidor', 'id', 'incidencias', 'inicio', 'minutos', 'minutos_comida', 'tipo', 'zona_horaria']

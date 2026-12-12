@@ -36,6 +36,18 @@ jobs:
         run: |
           psql -h localhost -U postgres -c "CREATE ROLE app LOGIN PASSWORD 'app' CREATEDB NOSUPERUSER NOBYPASSRLS;"
           psql -h localhost -U postgres -c "CREATE DATABASE plataforma OWNER app;"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: pwa/package-lock.json
+      - name: PWA (tipos, pruebas y compilación)
+        working-directory: pwa
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx vite build
       - run: pip install -r requirements-dev.txt
       - run: python manage.py makemigrations --check --dry-run
         env:

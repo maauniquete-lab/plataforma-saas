@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/plataforma/organizacion/migrations/0001_initial.py
-# hypothesis_version: 6.140.0
-
-[120, '+', '0001_initial', 'America/Mexico_City', 'Centro', 'activo', 'centro_nombre_unico', 'constraints', 'creado', 'empresa', 'id', 'identidad', 'identidad.empresa', 'nombre', 'objects', 'organizacion_centro', 'sin_filtro', 'zona_horaria']

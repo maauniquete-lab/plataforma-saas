@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/checador/migrations/0003_horarios_credenciales.py
-# hypothesis_version: 6.140.0
-
-[120, '+', '0001_initial', '0002_checadas', 'ACTIVACION', 'Horario', 'SESION', 'abstract', 'base_manager_name', 'checador', 'checador.horario', 'checador.instalacion', 'checador_horario', 'creada', 'creado', 'credenciales', 'definicion', 'empresa', 'expira', 'horario', 'horario_nombre_unico', 'huella', 'id', 'identidad', 'identidad.empresa', 'instalacion', 'nombre', 'objects', 'sin_filtro', 'trabajador', 'usada', 'uso']

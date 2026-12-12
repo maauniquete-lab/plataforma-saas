@@ -1,0 +1,11 @@
+{
+  "name": "Checar",
+  "short_name": "Checar",
+  "start_url": "/checar/",
+  "scope": "/checar/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es-MX",
+  "icons": []
+}

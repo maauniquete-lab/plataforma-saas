@@ -1,4 +1,0 @@
-# file: /home/user/plataforma-saas/plataforma/tenancy/vistas.py
-# hypothesis_version: 6.140.0
-
-[401, 403, 'error', 'no_autenticado', 'sin_empresa']
