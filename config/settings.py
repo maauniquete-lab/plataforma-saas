@@ -89,7 +89,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 # Railway termina TLS en su borde y reenvía X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = not DEBUG and os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
+# En pruebas el cliente usa HTTP; la redirección se prueba en el job `imagen` de CI.
+SECURE_SSL_REDIRECT = not (DEBUG or os.environ.get("PYTEST_VERSION")) and os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
 SECURE_REDIRECT_EXEMPT = [r"^salud/$"]  # El chequeo de salud de Railway llega por HTTP interno.
 SECURE_HSTS_SECONDS = 0 if DEBUG else int(os.environ.get("DJANGO_HSTS_SECONDS", "3600"))
 SECURE_REFERRER_POLICY = "same-origin"
