@@ -21,6 +21,9 @@ class Centro(ModeloDeEmpresa):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["empresa", "nombre"], name="centro_nombre_unico")]
 
+    def __str__(self):
+        return self.nombre
+
     def save(self, *args, **kwargs):
         validar_zona_horaria(self.zona_horaria)
         super().save(*args, **kwargs)

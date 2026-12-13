@@ -32,6 +32,15 @@ button.secundario{background:transparent;color:var(--texto);border-color:var(--b
 .secreto{font-family:ui-monospace,monospace;font-size:2.2rem;letter-spacing:.3em;padding:1rem;text-align:center;border:1px dashed var(--borde);border-radius:var(--radio)}
 .enlace{word-break:break-all;font-family:ui-monospace,monospace;font-size:.85rem}
 .marca{display:inline-block;font-size:.75rem;padding:.1rem .4rem;border-radius:6px;border:1px solid var(--borde);color:var(--suave)}
+.pasos{margin-bottom:1.25rem}.pasos h2{margin-top:0}.pasos ol{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.pasos li{display:flex;gap:.7rem;align-items:flex-start}.pasos .num{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;
+font-size:.85rem;font-weight:600;border:1px solid var(--borde);color:var(--suave)}
+.pasos li.hecho .num{background:var(--acento);border-color:var(--acento);color:#fff}.pasos li.actual .num{border-color:var(--acento);color:var(--acento)}
+.pasos li.pendiente{opacity:.6}.pasos li a{color:inherit}
+.visualmente-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opciones ul{list-style:none;padding:0;margin:.2rem 0}.opciones li label{display:flex;gap:.5rem;align-items:center;font-size:inherit;color:var(--texto);margin:.3rem 0}
+.opciones input[type=radio]{min-width:0;width:auto}
+@media (max-width:640px){input,select{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -41,12 +50,16 @@ button.secundario{background:transparent;color:var(--texto);border-color:var(--b
   <strong>{{ request.membresia.empresa.nombre }}</strong>
   <nav>
     {% url 'panel:tablero' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Hoy</a>
-    {% url 'panel:trabajadores' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Trabajadores</a>
-    {% url 'panel:reportes' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Reportes</a>
     {% if request.puede_escribir %}
     {% url 'panel:centros' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Centros</a>
     {% url 'panel:horarios' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Horarios</a>
+    {% endif %}
+    {% url 'panel:trabajadores' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Trabajadores</a>
+    {% if request.puede_escribir %}
     {% url 'panel:instalaciones' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Dispositivos</a>
+    {% endif %}
+    {% url 'panel:reportes' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Reportes</a>
+    {% if request.puede_escribir %}
     {% url 'panel:auditoria' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Auditoría</a>
     {% endif %}
     {% if request.membresia.rol == "PROPIETARIO" %}{% url 'panel:exportar' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Exportar</a>{% endif %}

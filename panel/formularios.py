@@ -17,17 +17,21 @@ def _opcional(modelo):
 
 
 class TrabajadorForm(forms.ModelForm):
+    """Edición de un trabajador existente."""
+
     centro = _opcional(Centro)
     horario = _opcional(Horario)
 
     class Meta:
         model = Trabajador
         fields = ["identificador_interno", "nombre", "estado", "centro", "horario", "correo", "telefono"]
+        labels = {"identificador_interno": "Número de empleado", "telefono": "Teléfono"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["centro"].queryset = Centro.objects.filter(activo=True).order_by("nombre")
         self.fields["horario"].queryset = Horario.objects.order_by("nombre")
+        self.fields["horario"].empty_label = "Sin horario (flexible de 8 h)"
 
     def validate_unique(self):
         # La unicidad por empresa la garantiza la base; aquí se revisa dentro de la empresa activa.
@@ -36,7 +40,56 @@ class TrabajadorForm(forms.ModelForm):
         if self.instance.pk:
             otros = otros.exclude(pk=self.instance.pk)
         if ident and otros.exists():
-            self.add_error("identificador_interno", "Ya existe un trabajador con ese identificador.")
+            self.add_error("identificador_interno", "Ya existe un trabajador con ese número de empleado.")
+
+
+def siguiente_consecutivo() -> str:
+    """El número más alto en uso (solo los que son puramente numéricos) más uno, con el mismo ancho."""
+    numericos = [i for i in Trabajador.objects.values_list("identificador_interno", flat=True) if i.isdigit()]
+    if not numericos:
+        return "1"
+    mayor = max(numericos, key=int)
+    return str(int(mayor) + 1).zfill(len(mayor))
+
+
+class TrabajadorNuevoForm(TrabajadorForm):
+    """Alta: centro y horario obligatorios; el número de empleado es consecutivo o uno que ya usa la empresa."""
+
+    CONSECUTIVO, EXISTENTE = "consecutivo", "existente"
+    numeracion = forms.ChoiceField(
+        label="Número de empleado",
+        widget=forms.RadioSelect,
+        initial=CONSECUTIVO,
+    )
+
+    class Meta(TrabajadorForm.Meta):
+        fields = ["nombre", "centro", "horario", "numeracion", "identificador_interno", "estado", "correo", "telefono"]
+        labels = {"identificador_interno": "Número que ya usas (nómina, gafete, etc.)", "telefono": "Teléfono"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.consecutivo = siguiente_consecutivo()
+        self.fields["numeracion"].choices = [
+            (self.CONSECUTIVO, f"Asignar el siguiente consecutivo ({self.consecutivo})"),
+            (self.EXISTENTE, "Usar un número que ya tiene"),
+        ]
+        self.fields["identificador_interno"].required = False
+        for campo in ("centro", "horario"):
+            f = self.fields[campo]
+            f.required = True
+            f.empty_label = None if f.queryset.count() == 1 else "Elige…"
+        self.fields["centro"].error_messages["required"] = "Elige el centro de trabajo."
+        self.fields["horario"].error_messages["required"] = "Elige el horario."
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("numeracion") == self.EXISTENTE:
+            if not datos.get("identificador_interno"):
+                self.add_error("identificador_interno", "Escribe el número que ya tiene, o elige el consecutivo.")
+        else:
+            datos["identificador_interno"] = self.consecutivo
+            self.instance.identificador_interno = self.consecutivo
+        return datos
 
 
 class CentroForm(forms.ModelForm):

@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}{% block titulo %}Dispositivos{% endblock %}
 {% block contenido %}
 <h1>Dispositivos autorizados</h1>
+{% include "panel/_pasos.html" %}
 <table><tr><th>Nombre</th><th>Tipo</th><th>Centro / trabajador</th><th>Estado</th><th></th></tr>
 {% for i in instalaciones %}<tr><td>{{ i.nombre }}</td><td>{{ i.get_tipo_display }}</td><td>{{ i.centro.nombre|default:"" }}{{ i.trabajador.nombre|default:"" }}</td>
 <td>{% if i.activa %}{% if i.llave_publica %}Activo{% else %}Esperando activación{% endif %}{% else %}Revocado {{ i.revocada|date:"d/m/Y" }}{% endif %}</td>
