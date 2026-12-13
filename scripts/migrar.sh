@@ -11,3 +11,5 @@ if [ -n "${APP_DB_PASSWORD:-}" ]; then
 fi
 DATABASE_URL="$MIGRATION_DATABASE_URL" python manage.py migrate --noinput
 psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -v rol="$APP_DB_ROLE" -f scripts/sql/permisos_app.sql
+# Alta de la empresa inicial si ASTRO_* existen (idempotente). Corre con el rol de la aplicación.
+python manage.py crear_empresa_inicial
