@@ -123,9 +123,20 @@ def test_rh_no_exporta_todo(a, client):
 # --- Trabajadores y PIN ---------------------------------------------------------------------------------------
 
 
-def test_crear_y_editar_trabajador_queda_auditado(a, client):
+@pytest.fixture
+def horario_a(a):
+    with en_empresa(a["empresa"].id):
+        return Horario.objects.create(nombre="Oficina", definicion=FIJO)
+
+
+def _alta(datos, horario, **extra):
+    return {"nombre": "Beto", "estado": "ACTIVO", "centro": datos["centro"].id, "horario": horario.id,
+            "numeracion": "existente", **extra}
+
+
+def test_crear_y_editar_trabajador_queda_auditado(a, horario_a, client):
     c = _cliente(client, a)
-    r = c.post(reverse("panel:trabajadores"), {"identificador_interno": "T2", "nombre": "Beto", "estado": "ACTIVO", "centro": a["centro"].id})
+    r = c.post(reverse("panel:trabajadores"), _alta(a, horario_a, identificador_interno="T2"))
     assert r.status_code == 302
     with en_empresa(a["empresa"].id):
         t = Trabajador.objects.get(identificador_interno="T2")
@@ -135,15 +146,15 @@ def test_crear_y_editar_trabajador_queda_auditado(a, client):
     assert e.antes["nombre"] == "Beto" and e.despues["nombre"] == "Alberto"
 
 
-def test_identificador_duplicado_se_rechaza(a, client):
-    r = _cliente(client, a).post(reverse("panel:trabajadores"), {"identificador_interno": "T1", "nombre": "Otro", "estado": "ACTIVO"})
+def test_identificador_duplicado_se_rechaza(a, horario_a, client):
+    r = _cliente(client, a).post(reverse("panel:trabajadores"), _alta(a, horario_a, identificador_interno="T1"))
     assert r.status_code == 200 and "Ya existe" in r.content.decode()
 
 
-def test_centro_de_otra_empresa_no_se_puede_asignar(dos_empresas_con_datos, client):
+def test_centro_de_otra_empresa_no_se_puede_asignar(dos_empresas_con_datos, horario_a, client):
     a, b = dos_empresas_con_datos["a"], dos_empresas_con_datos["b"]
     r = _cliente(client, a).post(
-        reverse("panel:trabajadores"), {"identificador_interno": "T9", "nombre": "X", "estado": "ACTIVO", "centro": b["centro"].id}
+        reverse("panel:trabajadores"), _alta(a, horario_a, identificador_interno="T9", centro=b["centro"].id)
     )
     assert r.status_code == 200
     with en_empresa(a["empresa"].id):
@@ -328,3 +339,72 @@ def test_cada_pagina_carga_para_el_propietario(a, client, ruta):
     assert r.status_code == 200
     assert "Empresa A" in r.content.decode()
     assert c.get(reverse("panel:trabajador", args=[a["trabajador"].id])).status_code == 200
+
+
+# --- Primeros pasos y número de empleado ------------------------------------------------------------------------
+
+
+@pytest.fixture
+def empresa_nueva(dos_empresas):
+    """Empresa recién creada: sin centros activos, horarios, trabajadores ni dispositivos."""
+    datos = dos_empresas["a"]
+    with en_empresa(datos["empresa"].id):
+        Centro = type(datos["centro"])
+        Centro.objects.update(activo=False)
+    return datos
+
+
+def test_empresa_nueva_guia_centro_horario_trabajadores(empresa_nueva, client):
+    c = _cliente(client, empresa_nueva)
+    tablero_html = c.get(reverse("panel:tablero")).content.decode()
+    assert "Primeros pasos" in tablero_html
+    assert tablero_html.index("Crea tu centro") < tablero_html.index("Define los horarios") < tablero_html.index("Da de alta")
+    assert "Continuar: crea tu centro de trabajo" in tablero_html
+
+    # Sin centro no se ofrece el alta de trabajadores, sino ir a crear el centro.
+    html = c.get(reverse("panel:trabajadores")).content.decode()
+    assert "Agregar trabajador" not in html and "Crear centro de trabajo" in html
+    r = c.post(reverse("panel:trabajadores"), {"nombre": "X", "estado": "ACTIVO", "numeracion": "consecutivo"})
+    assert r.status_code == 200
+    with en_empresa(empresa_nueva["empresa"].id):
+        assert not Trabajador.objects.exists()
+
+    c.post(reverse("panel:centros"), {"nombre": "Matriz", "zona_horaria": "America/Mexico_City"})
+    html = c.get(reverse("panel:trabajadores")).content.decode()
+    assert "Agregar trabajador" not in html and "Definir horarios" in html
+    assert "Continuar: define los horarios" in c.get(reverse("panel:centros")).content.decode()
+
+    c.post(reverse("panel:horarios"), {"nombre": "Oficina", "tipo": "FLEXIBLE", "zona_horaria": "America/Mexico_City",
+                                       "duracion_esperada_min": 480, "comida_min": 30})
+    html = c.get(reverse("panel:trabajadores")).content.decode()
+    assert "Agregar trabajador" in html and "Asignar el siguiente consecutivo (1)" in html
+
+
+def test_alta_exige_centro_y_horario(a, horario_a, client):
+    r = _cliente(client, a).post(reverse("panel:trabajadores"), {"nombre": "X", "estado": "ACTIVO", "numeracion": "consecutivo"})
+    html = r.content.decode()
+    assert r.status_code == 200 and "Elige el centro de trabajo." in html and "Elige el horario." in html
+
+
+def test_consecutivo_respeta_el_ancho_y_el_numero_existente_se_conserva(a, horario_a, client):
+    c = _cliente(client, a)
+    with en_empresa(a["empresa"].id):
+        Trabajador.objects.create(identificador_interno="0041", nombre="Previo")
+    assert c.post(reverse("panel:trabajadores"), _alta(a, horario_a, numeracion="consecutivo", identificador_interno="ignorado")).status_code == 302
+    assert c.post(reverse("panel:trabajadores"), _alta(a, horario_a, nombre="Caro", identificador_interno="N-7")).status_code == 302
+    r = c.post(reverse("panel:trabajadores"), _alta(a, horario_a, nombre="Sin número"))
+    assert r.status_code == 200 and "Escribe el número que ya tiene" in r.content.decode()
+    with en_empresa(a["empresa"].id):
+        assert Trabajador.objects.get(nombre="Beto").identificador_interno == "0042"
+        assert Trabajador.objects.get(nombre="Caro").identificador_interno == "N-7"
+        assert not Trabajador.objects.filter(identificador_interno="ignorado").exists()
+
+
+def test_guia_desaparece_con_todo_configurado(a, horario_a, client):
+    html = _cliente(client, a).get(reverse("panel:tablero")).content.decode()
+    assert "Primeros pasos" not in html
+
+
+def test_supervisor_no_ve_la_guia(empresa_nueva, client):
+    c = _cliente(client, empresa_nueva, _usuario_con_rol(empresa_nueva, "SUPERVISOR"))
+    assert "Primeros pasos" not in c.get(reverse("panel:tablero")).content.decode()

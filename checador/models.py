@@ -166,6 +166,14 @@ class Horario(ModeloDeEmpresa):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["empresa", "nombre"], name="horario_nombre_unico")]
 
+    def __str__(self):
+        d = self.definicion or {}
+        if d.get("tipo") == "FIJO":
+            return f"{self.nombre} ({d.get('inicio')}–{d.get('fin')})"
+        if d.get("tipo") == "FLEXIBLE":
+            return f"{self.nombre} (flexible, {d.get('duracion_esperada_min', 0) // 60} h)"
+        return self.nombre
+
 
 class CredencialInstalacion(ModeloDeEmpresa):
     """Secreto de una instalación. Solo se guarda su SHA-256; el valor se entrega una vez al dispositivo."""

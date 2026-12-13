@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}{% block titulo %}Hoy{% endblock %}
 {% block contenido %}
 <h1>Hoy, {{ ahora|date:"l j \d\e F, H:i" }}</h1>
+{% include "panel/_pasos.html" %}
 <div class="rejilla">
   <div class="tarjeta"><div class="cifra">{{ t.presentes|length }}</div><div class="etiqueta">Presentes</div></div>
   <div class="tarjeta"><div class="cifra">{{ t.en_comida|length }}</div><div class="etiqueta">En comida</div></div>

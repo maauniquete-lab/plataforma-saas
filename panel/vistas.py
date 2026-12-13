@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.contrib.auth import authenticate, login, logout
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -24,6 +24,7 @@ from plataforma.tenancy.middleware import CLAVE_SESION
 
 from . import exportar as X
 from . import formularios as F
+from . import primeros_pasos as PP
 from .permisos import panel
 
 FALLOS_LOGIN = 5
@@ -162,7 +163,7 @@ def activar_2fa(request):
 
 @panel()
 def tablero(request):
-    return render(request, "panel/tablero.html", {"t": R.tablero(), "ahora": timezone.now()})
+    return render(request, "panel/tablero.html", {"t": R.tablero(), "ahora": timezone.now(), **PP.contexto("panel:tablero")})
 
 
 # --- Trabajadores ---------------------------------------------------------------------------------------------
@@ -177,21 +178,37 @@ def _foto_trabajador(t: Trabajador) -> dict:
 
 @panel()
 def trabajadores(request):
-    form = F.TrabajadorForm(request.POST or None) if request.puede_escribir else None
+    # Sin centro u horario no se puede dar de alta a nadie: primero se configuran (ver primeros_pasos).
+    falta = None
+    if not Centro.objects.filter(activo=True).exists():
+        falta = "centro"
+    elif not Horario.objects.exists():
+        falta = "horario"
+    form = F.TrabajadorNuevoForm(request.POST or None) if request.puede_escribir and not falta else None
     if request.method == "POST":
         if not request.puede_escribir:
             return HttpResponse("Tu rol es de solo lectura.", status=403)
-        if form.is_valid():
-            with transaction.atomic():
-                t = form.save()
-                registrar(request, "TRABAJADOR_CREADO", t, despues=_foto_trabajador(t))
-            return redirect("panel:trabajador", trabajador_id=t.id)
+        if form is not None and form.is_valid():
+            try:
+                with transaction.atomic():
+                    t = form.save()
+                    registrar(request, "TRABAJADOR_CREADO", t, despues=_foto_trabajador(t))
+            except IntegrityError:
+                # Otra persona tomó el mismo número al mismo tiempo; se recalcula el consecutivo.
+                form = F.TrabajadorNuevoForm(request.POST)
+                form.is_valid()
+                form.add_error(None, "Ese número de empleado se acaba de ocupar. Revisa y vuelve a guardar.")
+            else:
+                return redirect("panel:trabajador", trabajador_id=t.id)
     lista = Trabajador.objects.select_related("centro", "horario").order_by("nombre")
     q = request.GET.get("q", "").strip()
     if q:
         lista = lista.filter(nombre__icontains=q) | lista.filter(identificador_interno__icontains=q)
     pagina = Paginator(lista, 50).get_page(request.GET.get("p"))
-    return render(request, "panel/trabajadores.html", {"pagina": pagina, "form": form, "q": q})
+    return render(
+        request, "panel/trabajadores.html",
+        {"pagina": pagina, "form": form, "q": q, "falta": falta, **PP.contexto("panel:trabajadores")},
+    )
 
 
 @panel()
@@ -244,7 +261,10 @@ def centros(request):
                 c = form.save()
                 registrar(request, "CENTRO_CREADO", c, despues={"nombre": c.nombre, "zona_horaria": c.zona_horaria})
             return redirect("panel:centros")
-    return render(request, "panel/centros.html", {"centros": Centro.objects.order_by("nombre"), "form": form})
+    return render(
+        request, "panel/centros.html",
+        {"centros": Centro.objects.order_by("nombre"), "form": form, **PP.contexto("panel:centros")},
+    )
 
 
 # --- Horarios ----------------------------------------------------------------------------------------------------
@@ -261,7 +281,10 @@ def horarios(request):
                 h = Horario.objects.create(nombre=form.cleaned_data["nombre"], definicion=form.cleaned_data["definicion"])
                 registrar(request, "HORARIO_CREADO", h, despues=h.definicion)
             return redirect("panel:horarios")
-    return render(request, "panel/horarios.html", {"horarios": Horario.objects.order_by("nombre"), "form": form})
+    return render(
+        request, "panel/horarios.html",
+        {"horarios": Horario.objects.order_by("nombre"), "form": form, **PP.contexto("panel:horarios")},
+    )
 
 
 # --- Instalaciones -------------------------------------------------------------------------------------------
@@ -287,7 +310,10 @@ def instalaciones(request):
                 registrar(request, "INSTALACION_CREADA", i, despues={"tipo": i.tipo, "nombre": i.nombre})
             return _mostrar_activacion(request, i, token)
     lista = Instalacion.objects.select_related("centro", "trabajador").order_by("revocada", "-creada")
-    return render(request, "panel/instalaciones.html", {"instalaciones": lista, "form": form, "motivo": F.Motivo()})
+    return render(
+        request, "panel/instalaciones.html",
+        {"instalaciones": lista, "form": form, "motivo": F.Motivo(), **PP.contexto("panel:instalaciones")},
+    )
 
 
 @require_POST

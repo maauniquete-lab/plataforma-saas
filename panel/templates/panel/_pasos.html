@@ -1,0 +1,15 @@
+{% if pasos and request.puede_escribir %}
+<section class="tarjeta pasos" aria-labelledby="titulo-pasos">
+  <h2 id="titulo-pasos">Primeros pasos</h2>
+  <ol>
+  {% for p in pasos %}
+    <li class="{% if p.hecho %}hecho{% elif p.ruta == paso_siguiente.ruta %}actual{% else %}pendiente{% endif %}">
+      <span class="num" aria-hidden="true">{% if p.hecho %}✓{% else %}{{ p.n }}{% endif %}</span>
+      <span><strong>{% if p.disponible and p.ruta != paso_actual %}<a href="{{ p.url }}">{{ p.titulo }}</a>{% else %}{{ p.titulo }}{% endif %}</strong>
+      {% if p.hecho %}<span class="visualmente-oculto">(listo)</span>{% endif %}<br><span class="aviso">{{ p.detalle }}</span></span>
+    </li>
+  {% endfor %}
+  </ol>
+  {% if paso_siguiente.ruta != paso_actual %}<p><a class="boton" href="{{ paso_siguiente.url }}">Continuar: {{ paso_siguiente.titulo|lower }}</a></p>{% endif %}
+</section>
+{% endif %}

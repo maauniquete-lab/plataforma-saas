@@ -1,11 +1,20 @@
 {% extends "panel/base.html" %}{% block titulo %}Trabajadores{% endblock %}
 {% block contenido %}
 <h1>Trabajadores</h1>
-<form method="get"><p><input name="q" value="{{ q }}" placeholder="Buscar por nombre o identificador" aria-label="Buscar"> <button class="secundario">Buscar</button></p></form>
-<table><tr><th>Identificador</th><th>Nombre</th><th>Centro</th><th>Horario</th><th>Estado</th></tr>
+{% include "panel/_pasos.html" %}
+<form method="get"><p><input name="q" value="{{ q }}" placeholder="Buscar por nombre o número" aria-label="Buscar"> <button class="secundario">Buscar</button></p></form>
+<table><tr><th>Número</th><th>Nombre</th><th>Centro</th><th>Horario</th><th>Estado</th></tr>
 {% for t in pagina %}<tr><td>{{ t.identificador_interno }}</td><td><a href="{% url 'panel:trabajador' t.id %}">{{ t.nombre }}</a></td><td>{{ t.centro.nombre|default:"—" }}</td><td>{{ t.horario.nombre|default:"Flexible 8 h" }}</td><td>{{ t.get_estado_display }}</td></tr>
 {% empty %}<tr><td colspan="5">Aún no hay trabajadores.</td></tr>{% endfor %}</table>
 {% if pagina.has_other_pages %}<p>{% if pagina.has_previous %}<a href="?q={{ q|urlencode }}&p={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?q={{ q|urlencode }}&p={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</p>{% endif %}
 {% if form %}<h2>Agregar trabajador</h2>
-<form method="post" class="tarjeta">{% csrf_token %}{{ form.as_p }}<p class="aviso">Solo datos mínimos: nada de salario, cuentas ni nómina. Después de crearlo, genera su PIN temporal.</p><button>Agregar</button></form>{% endif %}
+<form method="post" class="tarjeta">{% csrf_token %}
+{{ form.non_field_errors }}
+{% for campo in form %}{% if campo.name == "numeracion" %}<div class="opciones"><p><label>{{ campo.label }}</label>{{ campo.errors }}{{ campo }}</p></div>
+{% else %}<p>{{ campo.label_tag }}{{ campo.errors }}{{ campo }}{% if campo.name == "identificador_interno" %}<br><span class="aviso">Solo si elegiste «Usar un número que ya tiene».</span>{% endif %}</p>{% endif %}{% endfor %}
+<p class="aviso">Solo datos mínimos: nada de salario, cuentas ni nómina. Después de crearlo, genera su PIN temporal.</p><button>Agregar</button></form>
+{% elif falta and request.puede_escribir %}<div class="tarjeta"><h2 style="margin-top:0">Antes de dar de alta trabajadores</h2>
+{% if falta == "centro" %}<p>Cada trabajador pertenece a un centro de trabajo. Crea primero tu centro y después define los horarios.</p><p><a class="boton" href="{% url 'panel:centros' %}">Crear centro de trabajo</a></p>
+{% else %}<p>Cada trabajador tiene un horario. Define al menos uno (puede ser flexible).</p><p><a class="boton" href="{% url 'panel:horarios' %}">Definir horarios</a></p>{% endif %}
+</div>{% endif %}
 {% endblock %}

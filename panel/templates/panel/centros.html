@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}{% block titulo %}Centros{% endblock %}
 {% block contenido %}
 <h1>Centros de trabajo</h1>
+{% include "panel/_pasos.html" %}
 <table><tr><th>Nombre</th><th>Zona horaria</th><th>Activo</th></tr>
 {% for c in centros %}<tr><td>{{ c.nombre }}</td><td>{{ c.zona_horaria }}</td><td>{{ c.activo|yesno:"Sí,No" }}</td></tr>{% empty %}<tr><td colspan="3">Sin centros.</td></tr>{% endfor %}</table>
 {% if form %}<h2>Agregar centro</h2><form method="post" class="tarjeta">{% csrf_token %}{{ form.as_p }}<button>Agregar</button></form>{% endif %}
